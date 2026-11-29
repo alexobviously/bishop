@@ -19,7 +19,11 @@ void main() {
       expect(x.inInitialState, false);
     });
     test('Promoted Piece', () {
-      int x = makePiece(2, Bishop.black, internalType: 1);
+      final x = SquareContent.make(
+        const PieceKind(2),
+        .black,
+        internalType: const PieceKind(1),
+      );
       expect(x.isEmpty, false);
       expect(x.type, 2);
       expect(x.internalType, 1);

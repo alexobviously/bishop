@@ -5,7 +5,7 @@ abstract class const ActionEffect();
 /// Causes [square] to be set to [content].
 class const EffectModifySquare(
   final int square,
-  final int content,
+  final SquareContent content,
 ) extends ActionEffect;
 
 /// Sets the custom state variable at index [variable] to [value].
@@ -21,14 +21,14 @@ class const EffectSetCustomState(
 /// Causes [piece] to be added to [player]'s hand.
 class const EffectAddToHand(
   final Colour player,
-  final int piece,
+  final PieceKind piece,
 ) extends ActionEffect;
 
 /// Causes [piece] to be removed from [player]'s hand.
 /// If such a piece doesn't exist to be removed, nothing will happen.
 class const EffectRemoveFromHand(
   final Colour player,
-  final int piece,
+  final PieceKind piece,
 ) extends ActionEffect;
 
 /// Sets the result of the game to [result]. This will end the game.

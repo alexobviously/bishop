@@ -17,15 +17,14 @@ class const ActionTrigger({
   required final Move move,
 
   /// The piece moved in the last move, for convenience.
-  required final int piece,
+  required final SquareContent piece,
 }) {
-
   ActionTrigger copyWith({
     ActionEvent? event,
     BishopState? state,
     BuiltVariant? variant,
     Move? move,
-    int? piece,
+    SquareContent? piece,
   }) => ActionTrigger(
     event: event ?? this.event,
     variant: variant ?? this.variant,
@@ -35,7 +34,7 @@ class const ActionTrigger({
   );
 
   BoardSize get size => variant.boardSize;
-  List<int> get board => state.board;
+  List<SquareContent> get board => state.board;
 
   /// Retrieves the value of the custom state variable [i].
   int getCustomState(int i) =>

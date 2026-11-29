@@ -21,11 +21,11 @@ class const RegionEffect({
   final bool winGame = false,
 }) {
   /// Returns [whiteRegion] for white and [blackRegion] for black.
-  String? regionForPlayer(int player) => player == Bishop.white
-      ? whiteRegion
-      : player == Bishop.black
-      ? blackRegion
-      : null;
+  String? regionForPlayer(Colour player) => switch (player) {
+    .white => whiteRegion,
+    .black => blackRegion,
+    _ => null,
+  };
 
   factory fromJson(Map<String, dynamic> json) => RegionEffect(
     whiteRegion: json['whiteRegion'],

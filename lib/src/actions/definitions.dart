@@ -38,7 +38,7 @@ abstract class ActionDefinitions {
             }
             return true;
           })
-          .map((e) => EffectModifySquare(e, Bishop.empty))
+          .map((e) => EffectModifySquare(e, .empty))
           .toList();
 
   /// An action that adds a piece of [type] to the moving player's hand.

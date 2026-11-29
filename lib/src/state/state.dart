@@ -7,7 +7,7 @@ part 'state_transformer.dart';
 /// A record of the game's state at a particular move.
 class const BishopState({
   /// The contents of each square on the board.
-  required final List<int> board,
+  required final List<SquareContent> board,
 
   /// The previous move that was played. If null, the game has just started.
   final Move? move,
@@ -87,14 +87,14 @@ class const BishopState({
 
   int get whitePieceCount => pieceCount(Bishop.white);
   int get blackPieceCount => pieceCount(Bishop.black);
-  Set<int> handPieceTypes(int colour) =>
+  Set<PieceKind> handPieceTypes(Colour colour) =>
       hands != null ? hands![colour].toSet() : {};
 
   @override
   String toString() => 'State(turn: $turn, moves: $fullMoves, hash: $hash)';
 
   BishopState copyWith({
-    List<int>? board,
+    List<SquareContent>? board,
     Move? move,
     StateMeta? meta,
     Colour? turn,
@@ -165,7 +165,7 @@ class const BishopState({
     if (invalidMove) return this;
     if (effects.isEmpty) return this;
     int hash = this.hash;
-    List<int> board = [...this.board];
+    List<SquareContent> board = [...this.board];
     List<int> pieces = [...this.pieces];
     GameResult? result = this.result;
     List<Hand>? hands = this.hands != null
@@ -175,18 +175,18 @@ class const BishopState({
     for (ActionEffect effect in effects) {
       if (effect is EffectModifySquare) {
         if (zobrist != null) {
-          hash ^= zobrist.table[effect.square][effect.content.piece];
+          hash ^= zobrist.table[effect.square][effect.content.piece.value];
         }
         bool capture = board[effect.square].isNotEmpty;
         if (capture) {
-          int piece = board[effect.square].piece;
+          final piece = board[effect.square].piece;
           if (zobrist != null) hash ^= zobrist.table[effect.square][piece];
           pieces[piece]--;
         }
 
-        board[effect.square] = effect.content;
+        board[effect.square] = effect.content.value;
         if (effect.content.isNotEmpty) {
-          pieces[effect.content.piece]++;
+          pieces[effect.content.piece.value]++;
         }
       } else if (effect is EffectSetCustomState) {
         board[effect.variable + size.h] = effect.value << Bishop.flagsStartBit;
@@ -195,13 +195,13 @@ class const BishopState({
       } else if (effect is EffectAddToHand) {
         if (hands != null) {
           hands[effect.player].add(effect.piece);
-          pieces[makePiece(effect.piece, effect.player)]++;
+          pieces[Piece.from(effect.piece, effect.player).value]++;
         }
       } else if (effect is EffectRemoveFromHand) {
         if (hands != null) {
           if (hands[effect.player].contains(effect.piece)) {
             hands[effect.player].remove(effect.piece);
-            pieces[makePiece(effect.piece, effect.player)]--;
+            pieces[Piece.from(effect.piece, effect.player).value]--;
           }
         }
       }

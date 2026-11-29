@@ -58,7 +58,7 @@ class const MaskedState({
   factory fromBishopState(
     BishopState state,
     List<int> mask, {
-    List<int>? board,
+    List<SquareContent>? board,
     List<Hand>? hands,
     List<Hand>? gates,
     List<int>? pieces,

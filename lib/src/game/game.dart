@@ -21,7 +21,7 @@ class Game {
   late Zobrist zobrist;
 
   final int? startPosSeed;
-  List<int> get board => state.board;
+  List<SquareContent> get board => state.board;
   late String startPosition;
   List<BishopState> history = [];
   BishopState get state => history.last;
@@ -213,7 +213,7 @@ class Game {
           moves.add(StandardMove(from: from, to: to));
           continue;
         }
-        Square target = board[to];
+        final target = board[to];
         if (target.isEmpty && md.quiet) {
           moves.add(StandardMove(from: from, to: to));
           continue;

@@ -12,7 +12,6 @@ class const PiecePromoOptions({
   /// promotion options for this piece.
   final List<String>? promotesTo,
 }) {
-
   factory fromJson(Map<String, dynamic> json) => PiecePromoOptions(
     canPromote: json['canPromote'] ?? false,
     canPromoteTo: json['canPromoteTo'] ?? false,
@@ -62,7 +61,7 @@ class const PromotionParams({
   required final BishopState state,
   required final BuiltVariant variant,
   required final PieceType pieceType,
-  required final List<int> promoPieces,
+  required final List<PieceKind> promoPieces,
 });
 
 class Promotion {
@@ -85,8 +84,8 @@ class Promotion {
     if (!promo) return null;
 
     List<StandardMove> moves = [];
-    for (int p in params.promoPieces) {
-      StandardMove m = params.move.copyWith(
+    for (final p in params.promoPieces) {
+      final m = params.move.copyWith(
         promoSource: params.state.board[params.move.from].type,
         promoPiece: p,
       );
@@ -120,7 +119,7 @@ class Promotion {
     }
 
     List<StandardMove> moves = [];
-    for (int p in params.promoPieces) {
+    for (final p in params.promoPieces) {
       StandardMove m = params.move.copyWith(
         promoSource: params.state.board[params.move.from].type,
         promoPiece: p,

@@ -6,10 +6,7 @@ class ActionBlockOrigin extends Action {
         action: (trigger) => [
           EffectModifySquare(
             trigger.move.from,
-            makePiece(
-              trigger.variant.pieceIndexLookup['*']!,
-              Bishop.neutralPassive,
-            ),
+            .make(trigger.variant.pieceIndexLookup['*']!, .neutralPassive),
           ),
         ],
       );

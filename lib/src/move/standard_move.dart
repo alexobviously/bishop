@@ -11,13 +11,13 @@ class const StandardMove({
   @override required final int to,
 
   /// The piece (including colour and flags) that is being captured, if one is.
-  @override final int? capturedPiece,
+  @override final SquareContent? capturedPiece,
 
   /// The piece that exists before the promotion.
   final int? promoSource,
 
   /// The piece (type only) that is being promoted to.
-  @override final int? promoPiece,
+  @override final PieceKind? promoPiece,
 
   /// If this is a castling move, in which direction is castling happening?
   final CastlingDirection? castlingDir,
@@ -56,9 +56,9 @@ class const StandardMove({
   StandardMove copyWith({
     int? from,
     int? to,
-    int? capturedPiece,
+    SquareContent? capturedPiece,
     int? promoSource,
-    int? promoPiece,
+    PieceKind? promoPiece,
     CastlingDirection? castlingDir,
     int? castlingPieceSquare,
     bool? enPassant,

@@ -105,7 +105,7 @@ extension GameMovement on Game {
     BishopState? newState = makeStandardMove(state, move.child);
     if (newState == null) return null;
 
-    List<int> board = [...newState.board];
+    List<SquareContent> board = [...newState.board];
     List<Hand> gates = List.generate(
       newState.gates!.length,
       (i) => List.from(newState.gates![i]),
@@ -142,11 +142,11 @@ extension GameMovement on Game {
     if (move is! StandardMove && move is! DropMove) {
       return null;
     }
-    Square fromSq = move.from >= Bishop.boardStart
+    SquareContent fromSq = move.from >= Bishop.boardStart
         ? state.board[move.from]
         : Bishop.empty;
 
-    List<int> board = [...state.board];
+    List<SquareContent> board = [...state.board];
     if ((move.from != Bishop.hand && !size.onBoard(move.from)) ||
         !size.onBoard(move.to)) {
       return null;
@@ -243,7 +243,7 @@ extension GameMovement on Game {
           (move.to + Bishop.playerDirection[colour.opponent] * size.north);
       hash ^= zobrist.table[captureSq][board[captureSq].piece];
       pieces[board[captureSq].piece]--;
-      board[captureSq] = Bishop.empty;
+      board[captureSq] = .empty;
     }
 
     int? epSquare;
@@ -345,7 +345,7 @@ extension GameMovement on Game {
       hash ^= zobrist.table[zobrist.castling][castlingRights.value];
     }
     if (variant.hasWinRegions) {
-      int p = board[move.to].piece;
+      final p = board[move.to].piece;
       if (variant.pieceHasWinRegions(p) && variant.inWinRegion(p, move.to)) {
         result = WonGameEnteredRegion(winner: state.turn, square: move.to);
       }

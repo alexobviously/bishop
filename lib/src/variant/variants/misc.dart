@@ -84,7 +84,7 @@ class MiscVariants {
         List<ActionEffect> effects = [];
         List<int> incs = [0, 0];
         for (int sq in trigger.size.squaresForRegion(region)) {
-          int content = trigger.board[sq];
+          final content = trigger.board[sq];
           if (content.isNotEmpty) {
             incs[content.colour]++;
           }

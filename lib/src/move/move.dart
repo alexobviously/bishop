@@ -10,7 +10,6 @@ part 'pass_move.dart';
 part 'wrapper_move.dart';
 
 abstract class const Move() {
-
   /// The board location this move starts at.
   int get from;
 
@@ -18,7 +17,7 @@ abstract class const Move() {
   int get to;
 
   /// The piece (including colour and flags) that is being captured, if one is.
-  int? get capturedPiece => null;
+  SquareContent? get capturedPiece => null;
 
   /// Whether a piece is captured as a result of this move.
   bool get capture => false;
@@ -30,7 +29,7 @@ abstract class const Move() {
   bool get setEnPassant => false;
 
   /// The piece (type only) that is being promoted to.
-  int? get promoPiece => null;
+  PieceKind? get promoPiece => null;
 
   /// Whether the moved piece is promoted.
   bool get promotion => false;
@@ -46,7 +45,7 @@ abstract class const Move() {
   bool get handDrop => false;
 
   /// The piece (type only) that is being dropped, if one is.
-  int? get dropPiece => null;
+  PieceKind? get dropPiece => null;
 
   @override
   int get hashCode =>
@@ -65,6 +64,7 @@ abstract class const Move() {
   bool operator ==(Object other) {
     if (other is! Move) return false;
     if (other.runtimeType != runtimeType) return false;
+
     return from == other.from &&
         to == other.to &&
         capturedPiece == other.capturedPiece &&

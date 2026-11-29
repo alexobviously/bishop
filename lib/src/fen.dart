@@ -14,7 +14,7 @@ ParseFenResult parseFen({
   bool initialPosition = false,
   int? seed,
 }) {
-  List<int>? initialBoard;
+  List<SquareContent>? initialBoard;
   if (!initialPosition) {
     initialBoard = parseFen(
       fen: variant.data.getStartPosition(seed: seed),
@@ -27,7 +27,7 @@ ParseFenResult parseFen({
   final size = variant.boardSize;
   final pieceLookup = variant.pieceIndexLookup;
 
-  List<int> board = List.filled(variant.boardSize.numSquares * 2, 0);
+  List<SquareContent> board = List.filled(variant.boardSize.numSquares * 2, 0);
   List<String> sections = fen.split(' ');
 
   // Parse hands for variants with drops
