@@ -127,4 +127,108 @@ void main() {
     expect(g.result, isA<WonGameEnteredRegion>());
     expect(g.winner, Bishop.white);
   });
+  group('EffectModifySquare Zobrist', () {
+    test('Clearing occupied square maintains Zobrist hash', () {
+      final g = Game(variant: Variant.standard());
+      final sq = g.size.squareNumber('e2');
+      final newState = g.state.applyEffects(
+        effects: [EffectModifySquare(sq, SquareContent.empty)],
+        size: g.size,
+        zobrist: g.zobrist,
+      );
+      expect(newState.board[sq].isEmpty, true);
+      expect(newState.hash, isNot(g.state.hash));
+      expect(newState.hash, g.zobrist.compute(newState));
+    });
+
+    test('Clearing already-empty square leaves Zobrist hash unchanged', () {
+      final g = Game(variant: Variant.standard());
+      final sq = g.size.squareNumber('e4');
+      final newState = g.state.applyEffects(
+        effects: [EffectModifySquare(sq, SquareContent.empty)],
+        size: g.size,
+        zobrist: g.zobrist,
+      );
+      expect(newState.board[sq].isEmpty, true);
+      expect(newState.hash, g.state.hash);
+      expect(newState.hash, g.zobrist.compute(newState));
+    });
+
+    test(
+      'Replacing empty and occupied squares with non-empty piece maintains Zobrist hash',
+      () {
+        final g = Game(variant: Variant.standard());
+        final emptySq = g.size.squareNumber('e4');
+        final occupiedSq = g.size.squareNumber('d7');
+        final whiteQueen = SquareContent.make(
+          g.variant.pieceIndexLookup['Q']!,
+          Bishop.white,
+        );
+
+        final s1 = g.state.applyEffects(
+          effects: [EffectModifySquare(emptySq, whiteQueen)],
+          size: g.size,
+          zobrist: g.zobrist,
+        );
+        expect(s1.board[emptySq], whiteQueen);
+        expect(s1.hash, g.zobrist.compute(s1));
+
+        final s1Cleared = s1.applyEffects(
+          effects: [EffectModifySquare(emptySq, SquareContent.empty)],
+          size: g.size,
+          zobrist: g.zobrist,
+        );
+        expect(s1Cleared.hash, g.state.hash);
+        expect(s1Cleared.hash, g.zobrist.compute(s1Cleared));
+
+        final s2 = g.state.applyEffects(
+          effects: [EffectModifySquare(occupiedSq, whiteQueen)],
+          size: g.size,
+          zobrist: g.zobrist,
+        );
+        expect(s2.board[occupiedSq], whiteQueen);
+        expect(s2.hash, g.zobrist.compute(s2));
+      },
+    );
+
+    test('Atomic explosion and subsequent moves maintain Zobrist hash', () {
+      final g = Game(
+        variant: Variant.atomic(),
+        fen: '4k3/8/1nn5/2pp4/4P3/8/8/4K3 w - - 0 1',
+      );
+      expect(g.state.hash, g.zobrist.compute(g.state));
+
+      expect(g.makeMoveString('e4d5'), true);
+      expect(g.state.hash, g.zobrist.compute(g.state));
+      expect(
+        g.state.hash,
+        Game(variant: Variant.atomic(), fen: g.fen).state.hash,
+      );
+
+      for (final move in ['e8d7', 'e1d2', 'b6d5']) {
+        expect(g.makeMoveString(move), true);
+        expect(g.state.hash, g.zobrist.compute(g.state));
+      }
+    });
+
+    test(
+      'ActionTransferOwnership (Andernach) and ActionBlockOrigin (Joust) maintain Zobrist hash',
+      () {
+        final andernach = Game(variant: MiscVariants.andernach());
+        for (final move in ['e2e4', 'd7d5', 'e4d5', 'c8g4', 'd1g4']) {
+          expect(andernach.makeMoveString(move), true);
+          expect(
+            andernach.state.hash,
+            andernach.zobrist.compute(andernach.state),
+          );
+        }
+
+        final joust = Game(variant: OtherGames.joust());
+        for (final move in ['d4f5', 'e5c4']) {
+          expect(joust.makeMoveString(move), true);
+          expect(joust.state.hash, joust.zobrist.compute(joust.state));
+        }
+      },
+    );
+  });
 }

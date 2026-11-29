@@ -174,7 +174,7 @@ class const BishopState({
 
     for (ActionEffect effect in effects) {
       if (effect is EffectModifySquare) {
-        if (zobrist != null) {
+        if (zobrist != null && effect.content.isNotEmpty) {
           hash ^= zobrist.table[effect.square][effect.content.piece.value];
         }
         bool capture = board[effect.square].isNotEmpty;
