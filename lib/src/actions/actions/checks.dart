@@ -14,12 +14,12 @@ class ActionCheckRoyalsAlive extends Action {
     this.allowDraw = false,
   }) : super(
          action: (ActionTrigger trigger) {
-           int king = trigger.variant.royalPiece;
+           final king = trigger.variant.royalPiece;
            List<bool> kingsAlive = Bishop.colours
                .map(
                  (e) =>
                      trigger.state.board[trigger.state.royalSquares[e]].piece ==
-                     makePiece(king, e),
+                     .from(king, e),
                )
                .toList();
            if (kingsAlive[Bishop.white]) {
@@ -96,13 +96,13 @@ class ActionCheckPieceCount extends Action {
     super.condition,
   }) : super(
          action: (ActionTrigger trigger) {
-           int piece = trigger.variant.pieceIndexLookup[pieceType]!;
+           final piece = trigger.variant.pieceIndexLookup[pieceType]!;
            bool white =
                player == Bishop.black ||
-               trigger.state.pieces[makePiece(piece, Bishop.white)] >= count;
+               trigger.state.pieces[Piece.from(piece, .white).value] >= count;
            bool black =
                player == Bishop.white ||
-               trigger.state.pieces[makePiece(piece, Bishop.black)] >= count;
+               trigger.state.pieces[Piece.from(piece, .black).value] >= count;
            if (white && black) return [];
            if (draw || (!white && !black)) {
              return drawsInvalidate

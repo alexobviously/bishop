@@ -180,16 +180,18 @@ class const BishopState({
         bool capture = board[effect.square].isNotEmpty;
         if (capture) {
           final piece = board[effect.square].piece;
-          if (zobrist != null) hash ^= zobrist.table[effect.square][piece];
-          pieces[piece]--;
+          if (zobrist != null) {
+            hash ^= zobrist.table[effect.square][piece.value];
+          }
+          pieces[piece.value]--;
         }
 
-        board[effect.square] = effect.content.value;
+        board[effect.square] = effect.content;
         if (effect.content.isNotEmpty) {
           pieces[effect.content.piece.value]++;
         }
       } else if (effect is EffectSetCustomState) {
-        board[effect.variable + size.h] = effect.value << Bishop.flagsStartBit;
+        board[effect.variable + size.h] = .customState(effect.value);
       } else if (effect is EffectSetGameResult) {
         result = effect.result;
       } else if (effect is EffectAddToHand) {
@@ -236,7 +238,7 @@ class const BishopState({
 
   String pieceOnSquare(String square) {
     int sq = meta!.variant.boardSize.squareNumber(square);
-    return meta!.variant.pieceSymbol(board[sq].type, board[sq].colour);
+    return meta!.variant.pieceSymbol(board[sq].kind, board[sq].colour);
   }
 
   BishopState transform([Colour? player]) =>

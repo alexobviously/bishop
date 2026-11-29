@@ -29,14 +29,15 @@ extension GameOutputs on Game {
   String toAlgebraic(Move move) {
     if (move is PassMove) return move.algebraic();
     if (move is DropMove) {
-      return '${variant.pieces[move.piece].symbol.toLowerCase()}${move.algebraic(size)}';
+      return '${variant.pieces[move.piece.value].symbol.toLowerCase()}${move.algebraic(size)}';
     }
     if (move is GatingMove) {
       String alg = toAlgebraic(move.child);
       if (variant.gatingMode == GatingMode.fixed) {
         return alg;
       }
-      alg = '$alg/${variant.pieces[move.dropPiece].symbol.toLowerCase()}';
+      alg =
+          '$alg/${variant.pieces[move.dropPiece.value].symbol.toLowerCase()}';
       if (move.child.castling) {
         String dropSq = move.dropOnRookSquare
             ? size.squareName(move.child.castlingPieceSquare!)
@@ -51,10 +52,11 @@ extension GameOutputs on Game {
       useRookForCastling: variant.castlingOptions.useRookAsTarget,
     );
     if (move.promotion) {
-      alg = '$alg${variant.pieces[move.promoPiece!].symbol.toLowerCase()}';
+      alg =
+          '$alg${variant.pieces[move.promoPiece!.value].symbol.toLowerCase()}';
     }
     if (move.from == Bishop.hand) {
-      alg = '${variant.pieces[move.dropPiece!].symbol.toLowerCase()}$alg';
+      alg = '${variant.pieces[move.dropPiece!.value].symbol.toLowerCase()}$alg';
     }
     return alg;
   }
@@ -70,7 +72,7 @@ extension GameOutputs on Game {
     if (move is GatingMove) {
       String san =
           '${toSan(move.child, checks: checks)}/'
-          '${variant.pieces[move.dropPiece].symbol}';
+          '${variant.pieces[move.dropPiece.value].symbol}';
       if (move.castling) {
         String dropSq = move.dropOnRookSquare
             ? size.squareName(move.child.castlingPieceSquare!)
@@ -96,15 +98,15 @@ extension GameOutputs on Game {
       san = move.castlingDir == .kingside ? kingside : queenside;
     } else {
       if (move is DropMove) {
-        PieceDefinition pieceDef = variant.pieces[move.piece];
+        PieceDefinition pieceDef = variant.pieces[move.piece.value];
         san = move.algebraic(size);
         if (!pieceDef.type.noSanSymbol) {
           san = '${pieceDef.symbol.toUpperCase()}$san';
         }
       } else {
         move = move as StandardMove;
-        int piece = board[move.from].type;
-        PieceDefinition pieceDef = variant.pieces[piece];
+        final piece = board[move.from].kind;
+        PieceDefinition pieceDef = variant.pieces[piece.value];
         String disambiguator = getDisambiguator(move, moves);
         if (pieceDef.type.noSanSymbol) {
           if (move.capture) san = size.squareName(move.from)[0];
@@ -120,7 +122,7 @@ extension GameOutputs on Game {
         san = '$san${size.squareName(move.to)}';
 
         if (move.promotion) {
-          san = '$san=${variant.pieces[move.promoPiece!].symbol}';
+          san = '$san=${variant.pieces[move.promoPiece!.value].symbol}';
         }
       }
     }
@@ -262,12 +264,12 @@ extension GameOutputs on Game {
     for (int i = 0; i < variant.boardSize.v; i++) {
       for (int j = 0; j < variant.boardSize.h; j++) {
         int s = (i * variant.boardSize.h * 2) + j;
-        Square sq = board[s];
+        final sq = board[s];
         if (sq.isEmpty) {
           empty++;
         } else {
           if (empty > 0) addEmptySquares();
-          String char = variant.pieces[sq.type].char(sq.colour);
+          String char = variant.pieces[sq.kind.value].char(sq.colour);
           if (variant.outputOptions.showPromoted && sq.hasInternalType) {
             char += '~';
           }
@@ -282,19 +284,19 @@ extension GameOutputs on Game {
     }
     if (variant.gatingMode == GatingMode.flex) {
       String whiteGate = state.gates![Bishop.white]
-          .map((p) => variant.pieces[p].symbol.toUpperCase())
+          .map((p) => variant.pieces[p.value].symbol.toUpperCase())
           .join('');
       String blackGate = state.gates![Bishop.black]
-          .map((p) => variant.pieces[p].symbol.toLowerCase())
+          .map((p) => variant.pieces[p.value].symbol.toLowerCase())
           .join('');
       fen = '$fen[$whiteGate$blackGate]';
     }
     if (variant.gatingMode == GatingMode.fixed) {
       String whiteGate = state.gates![Bishop.white]
-          .map((p) => variant.pieces[p].symbol.toUpperCase())
+          .map((p) => variant.pieces[p.value].symbol.toUpperCase())
           .join('');
       String blackGate = state.gates![Bishop.black]
-          .map((p) => variant.pieces[p].symbol.toLowerCase())
+          .map((p) => variant.pieces[p.value].symbol.toLowerCase())
           .join('');
       // replaces dots with numbers
       String processGate(String g) {
@@ -360,8 +362,10 @@ extension GameOutputs on Game {
     List<String> symbols = [];
     for (int i = 0; i < board.length; i++) {
       if (full || size.onBoard(i)) {
-        int piece = board[i];
-        String symbol = piece.isEmpty ? '' : variant.pieces[piece.type].symbol;
+        final piece = board[i];
+        String symbol = piece.isEmpty
+            ? ''
+            : variant.pieces[piece.kind.value].symbol;
         symbols.add(
           piece.colour == Bishop.white
               ? symbol.toUpperCase()
@@ -377,10 +381,10 @@ extension GameOutputs on Game {
   List<List<String>> get handSymbols {
     if (!variant.handsEnabled) return [[], []];
     List<String> whiteHand = state.hands![Bishop.white]
-        .map((p) => variant.pieces[p].symbol.toUpperCase())
+        .map((p) => variant.pieces[p.value].symbol.toUpperCase())
         .toList();
     List<String> blackHand = state.hands![Bishop.black]
-        .map((p) => variant.pieces[p].symbol.toLowerCase())
+        .map((p) => variant.pieces[p.value].symbol.toLowerCase())
         .toList();
     return [whiteHand, blackHand];
   }
@@ -395,10 +399,10 @@ extension GameOutputs on Game {
   List<List<String>> get gateSymbols {
     if (!variant.gating) return [[], []];
     List<String> whiteGate = state.gates![Bishop.white]
-        .map((p) => variant.pieces[p].symbol.toUpperCase())
+        .map((p) => variant.pieces[p.value].symbol.toUpperCase())
         .toList();
     List<String> blackGate = state.gates![Bishop.black]
-        .map((p) => variant.pieces[p].symbol.toLowerCase())
+        .map((p) => variant.pieces[p.value].symbol.toLowerCase())
         .toList();
     return [whiteGate, blackGate];
   }
@@ -415,6 +419,5 @@ extension GameOutputs on Game {
   );
 
   /// Retrieves the value of the custom state variable [i].
-  int getCustomState(int i) =>
-      state.board[size.secretSquare(i)] >> Bishop.flagsStartBit;
+  int getCustomState(int i) => state.board[size.secretSquare(i)].flags;
 }

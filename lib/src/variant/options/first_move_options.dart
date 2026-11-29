@@ -36,10 +36,10 @@ class const FirstMoveOptionsSet(final Map<String, FirstMoveOptions> set)
     implements FirstMoveOptions {
   @override
   PieceMoveChecker build(BuiltVariant variant) {
-    final Map<int, PieceMoveChecker?> builtSet = set.map(
+    final Map<PieceKind, PieceMoveChecker?> builtSet = set.map(
       (k, v) => MapEntry(variant.pieceIndex(k), v.build(variant)),
     );
-    return (params) => builtSet[params.piece.type]?.call(params) ?? false;
+    return (params) => builtSet[params.piece.kind]?.call(params) ?? false;
   }
 }
 

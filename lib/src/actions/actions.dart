@@ -60,7 +60,7 @@ class const Action({
   /// Copies the Action with the added condition that the piece type is [type].
   /// Used internally when building variants, to enable convenience actions on
   /// piece type definitions.
-  Action forPieceType(int type) => Action(
+  Action forPieceType(PieceKind type) => Action(
     event: event,
     action: action,
     precondition: Conditions.merge([

@@ -53,10 +53,11 @@ class ActionMoveProcessor<T extends Move>(
                 variant: variant,
                 state: params.state,
                 move: params.move,
-                piece:
-                    params.move.promoPiece ??
-                    params.move.dropPiece ??
-                    params.state.board[params.move.from],
+                piece: switch (params.move.promoPiece ??
+                    params.move.dropPiece) {
+                  final kind? => .make(kind, params.state.turn),
+                  null => params.state.board[params.move.from],
+                },
               ),
             ),
       );

@@ -64,10 +64,10 @@ void main() {
       );
       g.makeMultipleMoves(['a7a8k', 'b3b2']);
       expect(
-        g.state.pieces[makePiece(
+        g.state.pieces[Piece.from(
           g.variant.pieceIndexLookup['K']!,
-          Bishop.white,
-        )],
+          .white,
+        ).value],
         1,
       );
       expect(

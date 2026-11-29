@@ -37,17 +37,42 @@ extension type const SquareContent(int value) {
         piece.value,
   );
 
+  /// Creates a [SquareContent] storing a custom state value in the flag bits.
+  factory customState(int value) =>
+      SquareContent(value << Bishop.flagsStartBit);
+
   /// Strips all flags and internal types, giving you only the 10-bit [Piece].
   Piece get piece => Piece(value & 1023);
   Colour get colour => piece.colour;
   PieceKind get kind => piece.kind;
 
   PieceKind get internalType => PieceKind((value >> 10) & 255);
+  bool get hasInternalType => internalType.isSomething;
   int get flags => value >> Bishop.flagsStartBit;
-  bool get inInitialState => (value & (1 << Bishop.initialStateBit)) != 0;
-  bool get isEmpty => (value & 1023) == 0;
-  bool get isNotEmpty => (value & 1023) != 0;
+  bool get inInitialState => hasBit(Bishop.initialStateBit);
+  bool get isEmpty => kind.isNone;
+  bool get isNotEmpty => kind.isSomething;
 
+  SquareContent setBit(int bit) => SquareContent(value | (1 << bit));
+  SquareContent unsetBit(int bit) => SquareContent(value & ~(1 << bit));
+  SquareContent toggleBit(int bit) => SquareContent(value ^ (1 << bit));
+  bool hasBit(int bit) => (value & (1 << bit)) != 0;
+  SquareContent setFlag(int flag) => setBit(Bishop.flagsStartBit + flag);
+  SquareContent unsetFlag(int flag) => unsetBit(Bishop.flagsStartBit + flag);
+  SquareContent toggleFlag(int flag) => toggleBit(Bishop.flagsStartBit + flag);
+  bool hasFlag(int flag) => hasBit(Bishop.flagsStartBit + flag);
+  SquareContent removeFlags() =>
+      SquareContent(value & ((1 << Bishop.flagsStartBit) - 1));
+  SquareContent setInternalType(PieceKind type) => SquareContent.make(
+    kind,
+    colour,
+    internalType: type,
+    initialState: inInitialState,
+    flags: flags,
+  );
+  SquareContent setInitialState(bool initial) => initial
+      ? setBit(Bishop.initialStateBit)
+      : unsetBit(Bishop.initialStateBit);
   SquareContent flipColour() => SquareContent(value ^ 1);
 }
 
@@ -66,67 +91,15 @@ extension type const Piece(int value) {
   static const invalid = Piece(-1);
 
   factory from(PieceKind kind, Colour colour) =>
-      Piece((kind.value << 2) + colour);
+      Piece((kind.value << 2) | colour.value);
   Colour get colour => Colour(value & 3);
   PieceKind get kind => PieceKind((value >> 2) & 255);
+  bool get isNone => value == 0;
+  bool get isSomething => value != 0;
+  Piece flipColour() => Piece(value ^ 1);
 }
 
-// typedef Square = int;
-
-/// Contains methods for dealing with the internal anatomy of the
-/// square representation.
-// extension SquareLogic on int {
-//   /// Internal type only.
-//   int get internalType => (this >> 10) & 255;
-
-//   /// Colour and piece type.
-//   int get piece => this & 1023;
-
-//   /// Whether there is a piece.
-//   bool get isEmpty => type == 0;
-
-//   /// Whether there isn't a piece.
-//   bool get isNotEmpty => type != 0;
-
-//   /// Whether there is an internal type.
-//   bool get hasInternalType => internalType != 0;
-//   bool get inInitialState => hasBit(Bishop.initialStateBit);
-//   int setBit(int bit) => this | (1 << bit);
-//   int unsetBit(int bit) => this & ~(1 << bit);
-//   int toggleBit(int bit) => this ^ (1 << bit);
-//   bool hasBit(int bit) => (this & (1 << bit)) != 0;
-//   int setFlag(int flag) => setBit(Bishop.flagsStartBit + flag);
-//   int unsetFlag(int flag) => unsetBit(Bishop.flagsStartBit + flag);
-//   int toggleFlag(int flag) => toggleBit(Bishop.flagsStartBit + flag);
-//   bool hasFlag(int flag) => hasBit(Bishop.flagsStartBit + flag);
-//   int removeFlags() => this & ((1 << Bishop.flagsStartBit) - 1);
-//   int setInternalType(int type) => makePiece(
-//     this.type,
-//     colour,
-//     internalType: type,
-//     initialState: inInitialState,
-//     flags: flags,
-//   );
-//   int setInitialState(bool initial) => initial
-//       ? setBit(Bishop.initialStateBit)
-//       : unsetBit(Bishop.initialStateBit);
-//   int flipColour() => this ^ 1;
-// }
-
 int makeFlags(List<int> flags) => flags.fold<int>(0, (p, e) => p + (1 << e));
-
-// int makePiece(
-//   int piece,
-//   Colour colour, {
-//   int internalType = 0,
-//   bool initialState = false,
-//   int flags = 0,
-// }) =>
-//     (flags << Bishop.flagsStartBit) +
-//     (initialState ? 1 << Bishop.initialStateBit : 0) +
-//     (internalType << 10) +
-//     (piece << 2) +
-//     colour;
 
 String fileSymbol(int file) => String.fromCharCode(Bishop.asciiA + file);
 int fileFromSymbol(String symbol) =>

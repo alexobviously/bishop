@@ -79,24 +79,24 @@ extension GameEndings on Game {
   /// [state] defaults to the current board state if unspecified.
   bool hasSufficientMaterial(Colour player, {BishopState? state}) {
     BishopState newState = state ?? this.state;
-    for (int p in variant.materialConditions.soloMaters) {
-      if (newState.pieces[makePiece(p, player)] > 0) return true;
+    for (final p in variant.materialConditions.soloMaters) {
+      if (newState.pieces[Piece.from(p, player).value] > 0) return true;
     }
     // TODO: figure out how to track square colours to check bishop pairs
-    for (int p in variant.materialConditions.pairMaters) {
-      if (newState.pieces[makePiece(p, player)] > 1) return true;
+    for (final p in variant.materialConditions.pairMaters) {
+      if (newState.pieces[Piece.from(p, player).value] > 1) return true;
     }
-    for (int p in variant.materialConditions.combinedPairMaters) {
-      if (newState.pieces[makePiece(p, player)] +
-              newState.pieces[makePiece(p, player.opponent)] >
+    for (final p in variant.materialConditions.combinedPairMaters) {
+      if (newState.pieces[Piece.from(p, player).value] +
+              newState.pieces[Piece.from(p, player.opponent).value] >
           1) {
         return true;
       }
     }
-    for (List<int> c in variant.materialConditions.specialCases) {
+    for (final c in variant.materialConditions.specialCases) {
       bool met = true;
-      for (int p in c) {
-        if (newState.pieces[makePiece(p, player)] < 1) met = false;
+      for (final p in c) {
+        if (newState.pieces[Piece.from(p, player).value] < 1) met = false;
       }
       if (met) return true;
     }

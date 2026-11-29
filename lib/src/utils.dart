@@ -69,7 +69,7 @@ String boardToAscii(
     output = '$output$rankStr';
     for (int j in Iterable<int>.generate(variant.boardSize.h).toList()) {
       SquareContent sq = board[i * variant.boardSize.h * 2 + j];
-      String char = variant.pieces[sq.type].char(sq.colour);
+      String char = variant.pieces[sq.kind.value].char(sq.colour);
       if (unicode && Bishop.unicodePieces.containsKey(char)) {
         char = Bishop.unicodePieces[char]!;
       }
@@ -108,8 +108,12 @@ List<int> buildMask(BoardSize size, Iterable<int> visibleSquares) =>
     List.generate(size.numIndices, (i) => visibleSquares.contains(i) ? 1 : 0);
 
 /// Masks [board] with a a simple [mask], such as the one built by `buildMask`.
-List<int> maskBoard(List<SquareContent> board, List<int> mask) =>
-    board.asMap().entries.map((e) => e.value * mask[e.key]).toList();
+List<SquareContent> maskBoard(List<SquareContent> board, List<int> mask) =>
+    board
+        .asMap()
+        .entries
+        .map((e) => mask[e.key] == 0 ? SquareContent.empty : e.value)
+        .toList();
 
 /// Gets all squares that are visible for [player] in [state], given all of
 /// their pieces can see [area] around them.

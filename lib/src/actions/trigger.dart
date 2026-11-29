@@ -38,5 +38,5 @@ class const ActionTrigger({
 
   /// Retrieves the value of the custom state variable [i].
   int getCustomState(int i) =>
-      state.board[variant.boardSize.secretSquare(i)] >> Bishop.flagsStartBit;
+      state.board[variant.boardSize.secretSquare(i)].flags;
 }

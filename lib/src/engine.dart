@@ -368,8 +368,8 @@ class Engine({
     if (move.capture) {
       final victimValue = switch (move) {
         Move(:final capturedPiece?)
-            when capturedPiece.type < game.variant.pieces.length =>
-          game.variant.pieces[capturedPiece.type].value,
+            when capturedPiece.kind.value < game.variant.pieces.length =>
+          game.variant.pieces[capturedPiece.kind.value].value,
         Move(enPassant: true) => 100,
         _ => Bishop.defaultPieceValue,
       };
@@ -378,8 +378,8 @@ class Engine({
         Move(:final from)
             when from >= Bishop.boardStart &&
                 from < game.board.length &&
-                game.board[from].type < game.variant.pieces.length =>
-          game.variant.pieces[game.board[from].type].value,
+                game.board[from].kind.value < game.variant.pieces.length =>
+          game.variant.pieces[game.board[from].kind.value].value,
         _ => Bishop.defaultPieceValue,
       };
 
@@ -396,8 +396,8 @@ class Engine({
     if (move.promotion) {
       int promoValue = 800;
       if (move.promoPiece != null &&
-          move.promoPiece! < game.variant.pieces.length) {
-        promoValue = game.variant.pieces[move.promoPiece!].value;
+          move.promoPiece!.value < game.variant.pieces.length) {
+        promoValue = game.variant.pieces[move.promoPiece!.value].value;
       }
       score += 8000 + promoValue;
     }

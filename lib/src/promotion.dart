@@ -72,7 +72,7 @@ class Promotion {
   }) => (PromotionParams params) {
     if (!params.pieceType.promoOptions.canPromote) return null;
 
-    Square piece = params.state.board[params.move.from];
+    final piece = params.state.board[params.move.from];
     if (piece.isEmpty) return null;
     Colour colour = piece.colour;
 
@@ -86,7 +86,7 @@ class Promotion {
     List<StandardMove> moves = [];
     for (final p in params.promoPieces) {
       final m = params.move.copyWith(
-        promoSource: params.state.board[params.move.from].type,
+        promoSource: piece.kind,
         promoPiece: p,
       );
       moves.add(m);
@@ -101,7 +101,7 @@ class Promotion {
   }) => (PromotionParams params) {
     if (!params.pieceType.promoOptions.canPromote) return null;
 
-    Square piece = params.state.board[params.move.from];
+    final piece = params.state.board[params.move.from];
     if (piece.isEmpty) return null;
     Colour colour = piece.colour;
 
@@ -121,7 +121,7 @@ class Promotion {
     List<StandardMove> moves = [];
     for (final p in params.promoPieces) {
       StandardMove m = params.move.copyWith(
-        promoSource: params.state.board[params.move.from].type,
+        promoSource: piece.kind,
         promoPiece: p,
       );
       moves.add(m);
@@ -134,7 +134,7 @@ class Promotion {
     PromotionBuilder white,
     PromotionBuilder black,
   ) => (params) {
-    int piece = params.state.board[params.move.from];
+    final piece = params.state.board[params.move.from];
     if (piece.isEmpty) return null;
     return piece.colour == Bishop.white ? white(params) : black(params);
   };
@@ -144,7 +144,7 @@ class Promotion {
       (params) {
         if (!params.pieceType.promoOptions.canPromote) return null;
 
-        Square piece = params.state.board[params.move.from];
+        final piece = params.state.board[params.move.from];
         if (piece.isEmpty) return null;
         if (!params.variant.boardSize.inRegion(params.move.to, region)) {
           return null;
@@ -153,7 +153,7 @@ class Promotion {
         return [
           ...params.promoPieces.map(
             (e) => params.move.copyWith(
-              promoSource: params.state.board[params.move.from].type,
+              promoSource: piece.kind,
               promoPiece: e,
             ),
           ),

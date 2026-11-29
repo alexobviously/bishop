@@ -24,14 +24,14 @@ abstract class ActionDefinitions {
       (ActionTrigger trigger) => trigger.variant.boardSize
           .squaresForArea(trigger.move.to, area)
           .where((e) {
-            int sq = trigger.state.board[e];
+            final sq = trigger.state.board[e];
             if (sq.isEmpty) return false;
             if (e == trigger.move.to && alwaysSuicide) {
               return true;
             }
             if (immunePieces != null) {
               if (immunePieces.contains(
-                trigger.variant.pieces[sq.type].symbol,
+                trigger.variant.pieces[sq.kind.value].symbol,
               )) {
                 return false;
               }

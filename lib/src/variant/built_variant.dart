@@ -241,7 +241,7 @@ class const BuiltVariant({
   /// For use with restricted movement regions - determines whether it is
   /// allowed for [piece] to move to [square].
   bool allowMovement(Piece piece, int square) {
-    final pd = pieces[piece.type];
+    final pd = pieces[piece.kind.value];
     if (regions.isEmpty || pd.type.regionEffects.isEmpty) {
       return true;
     }
@@ -420,7 +420,7 @@ class const BuiltVariant({
       for (final p in promoLimits!.keys) {
         if (promoPieces.contains(p)) {
           int remaining =
-              promoLimits![p]! - state.pieces[makePiece(p, state.turn)];
+              promoLimits![p]! - state.pieces[Piece.from(p, state.turn).value];
           if (remaining < 1) {
             promoPieces.remove(p);
           }
@@ -439,8 +439,8 @@ class const BuiltVariant({
     PieceType? pieceType,
   }) {
     if (promotionBuilder == null) return null;
-    final piece = state.board[base.from].type;
-    pieceType ??= this.pieceType(piece, base.from);
+    final square = state.board[base.from];
+    pieceType ??= this.pieceType(square.piece, base.from);
     if (!pieceType.promoOptions.canPromote) return null;
 
     final params = PromotionParams(
@@ -450,7 +450,7 @@ class const BuiltVariant({
       pieceType: pieceType,
       promoPieces: getPromoPieces(
         state: state,
-        pieceIndex: piece,
+        pieceIndex: square.kind,
       ),
     );
 
@@ -458,14 +458,17 @@ class const BuiltVariant({
   }
 
   /// Generate all drop moves for player [colour] in [state].
-  List<Move>? generateDrops({required BishopState state, required int colour}) {
+  List<Move>? generateDrops({
+    required BishopState state,
+    required Colour colour,
+  }) {
     if (dropBuilder == null) return null;
     final params = MoveParams(colour: colour, state: state, variant: this);
     return dropBuilder!(params);
   }
 
   /// Determines whether player [colour] can pass their turn in [state].
-  bool canPass({required BishopState state, required int colour}) =>
+  bool canPass({required BishopState state, required Colour colour}) =>
       passChecker?.call(
         MoveParams(colour: colour, state: state, variant: this),
       ) ??
@@ -526,7 +529,7 @@ class const BuiltVariant({
     bool fullPiece = false,
   }) => input.map(
     (k, v) => MapEntry<int, T>(
-      fullPiece ? pieceFromSymbol(k) : pieceIndex(k.toUpperCase()),
+      fullPiece ? pieceFromSymbol(k).value : pieceIndex(k.toUpperCase()).value,
       v,
     ),
   );
@@ -536,7 +539,9 @@ class const BuiltVariant({
     bool fullPiece = false,
   }) => input.map(
     (k, v) => MapEntry<String, T>(
-      fullPiece ? pieceSymbol(k.type, k.colour) : pieces[k].symbol,
+      fullPiece
+          ? pieceSymbol(Piece(k).kind, Piece(k).colour)
+          : pieces[k].symbol,
       v,
     ),
   );

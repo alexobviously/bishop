@@ -14,7 +14,7 @@ class const StandardMove({
   @override final SquareContent? capturedPiece,
 
   /// The piece that exists before the promotion.
-  final int? promoSource,
+  final PieceKind? promoSource,
 
   /// The piece (type only) that is being promoted to.
   @override final PieceKind? promoPiece,
@@ -57,7 +57,7 @@ class const StandardMove({
     int? from,
     int? to,
     SquareContent? capturedPiece,
-    int? promoSource,
+    PieceKind? promoSource,
     PieceKind? promoPiece,
     CastlingDirection? castlingDir,
     int? castlingPieceSquare,

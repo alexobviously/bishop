@@ -35,47 +35,47 @@ abstract class Conditions {
 
   /// Returns true if the moving piece was royal.
   static ActionCondition get movingPieceIsRoyal =>
-      (trigger) => trigger.variant.pieces[trigger.piece.type].type.royal;
+      (trigger) => trigger.variant.pieces[trigger.piece.kind.value].type.royal;
 
   /// Returns true if the moving piece is of type [piece].
-  static ActionCondition movingPieceIs(String piece, {int? colour}) =>
+  static ActionCondition movingPieceIs(String piece, {Colour? colour}) =>
       (ActionTrigger trigger) {
         if (colour != null && trigger.piece.colour != colour) {
           return false;
         }
-        return trigger.variant.pieceIndexLookup[piece] == trigger.piece.type;
+        return trigger.variant.pieceIndexLookup[piece] == trigger.piece.kind;
       };
 
   /// Returns true if the captured piece is of type [type].
   /// See `capturedPieceIs` to do this with a string piece type.
-  static ActionCondition capturedPieceType(int type, {int? colour}) =>
+  static ActionCondition capturedPieceType(PieceKind type, {Colour? colour}) =>
       (ActionTrigger trigger) {
         if (trigger.move.capturedPiece == null) return false;
         if (colour != null && trigger.move.capturedPiece!.colour != colour) {
           return false;
         }
-        return trigger.move.capturedPiece!.type == type;
+        return trigger.move.capturedPiece!.kind == type;
       };
 
   /// Returns true if the captured piece is of type [piece].
-  static ActionCondition capturedPieceIs(String piece, {int? colour}) =>
+  static ActionCondition capturedPieceIs(String piece, {Colour? colour}) =>
       (ActionTrigger trigger) {
         if (trigger.move.capturedPiece == null) return false;
-        int sq = trigger.move.capturedPiece!;
+        final sq = trigger.move.capturedPiece!;
         if (colour != null && sq.colour != colour) {
           return false;
         }
-        return trigger.variant.pieceIndexLookup[piece] == sq.type;
+        return trigger.variant.pieceIndexLookup[piece] == sq.kind;
       };
 
   /// Returns true if the moving piece is of type [type].
   /// See `movingPieceIs` to do this with a string piece type.
-  static ActionCondition movingPieceType(int type, {int? colour}) =>
+  static ActionCondition movingPieceType(PieceKind type, {Colour? colour}) =>
       (ActionTrigger trigger) {
         if (colour != null && trigger.piece.colour != colour) {
           return false;
         }
-        return trigger.piece.type == type;
+        return trigger.piece.kind == type;
       };
 
   /// Returns true if the moving piece has a [flag].
@@ -110,8 +110,8 @@ abstract class Conditions {
     int count = 1,
     bool draw = false,
   }) => (ActionTrigger trigger) {
-    int piece = trigger.variant.pieceIndexLookup[pieceType]!;
-    return trigger.state.pieces[makePiece(piece, player)] >= count;
+    final piece = trigger.variant.pieceIndexLookup[pieceType]!;
+    return trigger.state.pieces[Piece.from(piece, player).value] >= count;
   };
 }
 

@@ -103,7 +103,7 @@ class Game {
     params ??= MoveGenParams.normal;
     List<Move> moves = [];
     for (int i = 0; i < board.length; i++) {
-      Square target = board[i];
+      final target = board[i];
       if (target.isNotEmpty &&
           (target.colour == player || target.colour == Bishop.neutralPassive)) {
         List<Move> pieceMoves = generatePieceMoves(i, params);
@@ -181,12 +181,12 @@ class Game {
     int square, [
     MoveGenParams options = MoveGenParams.normal,
   ]) {
-    Square piece = board[square];
+    final piece = board[square];
     if (piece.isEmpty) return [];
     Colour colour = piece.colour;
     int dirMult = Bishop.playerDirection[piece.colour];
 
-    PieceType pieceType = variant.pieceType(piece, square);
+    PieceType pieceType = variant.pieceType(piece.piece, square);
     if (options.onlySquare != null &&
         pieceType.optimisationData != null &&
         pieceType.optimisationData!.excludePiece(
@@ -219,7 +219,7 @@ class Game {
           continue;
         }
         if (target.isNotEmpty && target.colour != colour && md.capture) {
-          final targetPieceType = variant.pieceType(target, to);
+          final targetPieceType = variant.pieceType(target.piece, to);
           if (targetPieceType.royal) {
             // doesn't make sense for teleports to be able to capture royals
             // unless we later implement region restricted teleport moves
@@ -288,7 +288,7 @@ class Game {
         int to = square + md.normalised * (i + 1) * dirMult;
         if (!size.onBoard(to)) break;
         if (variant.hasRegions) {
-          if (!variant.allowMovement(piece, to)) break;
+          if (!variant.allowMovement(piece.piece, to)) break;
         }
         if (md.lame) {
           int fromLame = from + md.normalised * i * dirMult;
@@ -296,7 +296,7 @@ class Game {
           if (board[blockSq].isNotEmpty && !options.ignorePieces) break;
         }
 
-        Square target = board[to];
+        final target = board[to];
         bool setEnPassant =
             variant.enPassant && md.firstOnly && pieceType.enPassantable;
 
@@ -339,7 +339,7 @@ class Game {
             StandardMove m = StandardMove(
               to: to,
               from: from,
-              capturedPiece: makePiece(variant.epPiece, colour.opponent),
+              capturedPiece: .make(variant.epPiece, colour.opponent),
               enPassant: true,
               setEnPassant: setEnPassant,
             );
@@ -368,7 +368,7 @@ class Game {
         } else {
           if (md.capture) {
             if (!options.captures) break;
-            if (options.onlyPiece && target.type != options.pieceType) break;
+            if (options.onlyPiece && target.kind != options.pieceType) break;
             StandardMove m = StandardMove(
               to: to,
               from: from,
@@ -541,12 +541,12 @@ class Game {
   List<GatingMove> generateGatingMoves(StandardMove base) {
     if (state.gates == null || state.gates!.isEmpty) return [];
     int gFile = size.file(base.from);
-    Square piece = board[base.from];
+    final piece = board[base.from];
     Colour colour = piece.colour;
     if (piece.isEmpty) return [];
     if (!(state.virginFiles[colour].contains(gFile))) return [];
     List<GatingMove> moves = [];
-    void addGatingMove(int p) {
+    void addGatingMove(PieceKind p) {
       moves.add(GatingMove(child: base, dropPiece: p));
       if (base.castling) {
         moves.add(
@@ -556,12 +556,12 @@ class Game {
     }
 
     if (variant.gatingMode == GatingMode.flex) {
-      for (int p in state.gates![colour]) {
+      for (final p in state.gates![colour]) {
         addGatingMove(p);
       }
     } else if (variant.gatingMode == GatingMode.fixed) {
-      int p = state.gates![colour][gFile];
-      if (p != 0) {
+      final p = state.gates![colour][gFile];
+      if (p.isSomething) {
         addGatingMove(p);
       }
     }

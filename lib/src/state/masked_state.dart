@@ -88,7 +88,7 @@ class const MaskedState({
   @override
   MaskedState copyWith({
     List<int>? mask,
-    List<int>? board,
+    List<SquareContent>? board,
     Move? move,
     StateMeta? meta,
     Colour? turn,
