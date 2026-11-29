@@ -70,9 +70,18 @@ abstract class Betza {
     }
 
     for (int i = 0; i < string.length; i++) {
-      String c = string[i];
+      final String c = string[i];
       if (isNumeric(c)) {
-        range = int.parse(c);
+        int end = i + 1;
+        while (end < string.length && isNumeric(string[end])) {
+          end++;
+        }
+        if (atomsStr.isNotEmpty) {
+          range = int.parse(string.substring(i, end));
+          add();
+        }
+        i = end - 1;
+        continue;
       }
       if (atomsStr.isNotEmpty) {
         add();
