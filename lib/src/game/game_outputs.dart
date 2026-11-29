@@ -5,9 +5,7 @@ extension GameOutputs on Game {
   /// Returns null if no move is found.
   Move? getMove(String algebraic) {
     List<Move> moves = generateLegalMoves();
-    Move? match = moves.firstWhereOrNull(
-      (m) => toAlgebraic(m) == algebraic,
-    );
+    Move? match = moves.where((m) => toAlgebraic(m) == algebraic).firstOrNull;
     return match;
   }
 
@@ -19,9 +17,9 @@ extension GameOutputs on Game {
       san = san.replaceAll('#', '').replaceAll('+', '');
     }
     List<Move> moves = generateLegalMoves();
-    Move? match = moves.firstWhereOrNull(
-      (m) => toSan(m, moves: moves, checks: checks) == san,
-    );
+    Move? match = moves
+        .where((m) => toSan(m, moves: moves, checks: checks) == san)
+        .firstOrNull;
     return match;
   }
 
@@ -36,8 +34,7 @@ extension GameOutputs on Game {
       if (variant.gatingMode == GatingMode.fixed) {
         return alg;
       }
-      alg =
-          '$alg/${variant.pieces[move.dropPiece.value].symbol.toLowerCase()}';
+      alg = '$alg/${variant.pieces[move.dropPiece.value].symbol.toLowerCase()}';
       if (move.child.castling) {
         String dropSq = move.dropOnRookSquare
             ? size.squareName(move.child.castlingPieceSquare!)

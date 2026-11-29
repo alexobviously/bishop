@@ -10,7 +10,6 @@ export 'src/constants.dart';
 export 'src/drops.dart';
 export 'src/engine.dart';
 export 'src/fen.dart';
-export 'src/first_where_extension.dart';
 export 'src/game/game.dart';
 export 'src/move/move.dart';
 export 'src/move/move_definition.dart';

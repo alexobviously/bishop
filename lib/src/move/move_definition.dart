@@ -164,7 +164,6 @@ class const Direction(
   /// Squares travelled vertically.
   final int v,
 ) {
-
   factory fromString(String str) {
     final parts = str.split(',');
     return Direction(int.parse(parts.first), int.parse(parts.last));
@@ -271,7 +270,8 @@ enum DirectionType { orthogonal, diagonal, oblique }
 
 extension MoveDefListExtension on Iterable<StandardMoveDefinition> {
   bool get hasOrthogonal =>
-      firstWhereOrNull((e) => e.direction.orthogonal) != null;
-  bool get hasDiagonal => firstWhereOrNull((e) => e.direction.diagonal) != null;
-  bool get hasOblique => firstWhereOrNull((e) => e.direction.oblique) != null;
+      where((e) => e.direction.orthogonal).firstOrNull != null;
+  bool get hasDiagonal =>
+      where((e) => e.direction.diagonal).firstOrNull != null;
+  bool get hasOblique => where((e) => e.direction.oblique).firstOrNull != null;
 }

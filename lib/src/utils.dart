@@ -41,19 +41,6 @@ bool validateFen({
 Variant? variantFromString(String name, {bool allowIncomplete = true}) =>
     Variants.match(name, allowIncomplete: allowIncomplete)?.build();
 
-// Variant? variantFromString(String name, {bool allowIncomplete = true}) =>
-//     (Variants.values.firstWhereOrNull(
-//               (e) =>
-//                   e.name.toLowerCase() ==
-//                   name.toLowerCase().replaceAll(' ', ''),
-//             ) ??
-//             (allowIncomplete
-//                 ? Variants.values.firstWhereOrNull(
-//                     (e) => e.name.toLowerCase().startsWith(name.toLowerCase()),
-//                   )
-//                 : null))
-//         ?.build();
-
 /// Generates an ASCII representation of the board.
 String boardToAscii(
   List<SquareContent> board, {
