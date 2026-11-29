@@ -403,7 +403,7 @@ class const BuiltVariant({
     return effects;
   }
 
-  /// Returns types of pieces that
+  /// Returns kinds of pieces that can be promoted to.
   List<PieceKind> getPromoPieces({
     BishopState? state,
     PieceKind? pieceIndex,

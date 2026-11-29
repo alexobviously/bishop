@@ -85,7 +85,8 @@ class MaterialConditions<T> {
 }
 
 extension ConvertMaterialConditions on MaterialConditions<String> {
-  /// Converts String-form `MaterialConditions` into int-form, based on [pieces].
+  /// Converts String-form `MaterialConditions` into `PieceKind`-form,
+  /// based on [pieces].
   MaterialConditions<PieceKind> convert(List<PieceDefinition> pieces) {
     if (!enabled) return const MaterialConditions(enabled: false);
     PieceKind pieceIndex(String symbol) =>
