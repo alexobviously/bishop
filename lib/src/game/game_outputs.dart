@@ -36,8 +36,7 @@ extension GameOutputs on Game {
       if (variant.gatingMode == GatingMode.fixed) {
         return alg;
       }
-      alg =
-          '$alg/${variant.pieces[move.dropPiece.value].symbol.toLowerCase()}';
+      alg = '$alg/${variant.pieces[move.dropPiece.value].symbol.toLowerCase()}';
       if (move.child.castling) {
         String dropSq = move.dropOnRookSquare
             ? size.squareName(move.child.castlingPieceSquare!)
@@ -214,7 +213,7 @@ extension GameOutputs on Game {
   }) {
     metadata ??= {};
     List<String> moves = moveHistorySan;
-    int firstMove = state.fullMoves - (moves.length ~/ 2);
+    int firstMove = history.first.fullMoves;
     final firstTurn = history.first.turn;
     Colour turn = firstTurn;
     String pgn = '';
@@ -242,7 +241,7 @@ extension GameOutputs on Game {
           .join('\n');
       pgn = '$meta\n\n$pgn';
     }
-    if (gameOver) {
+    if (includeResult && gameOver) {
       String comment = '{${result!.readable}} ${result!.scoreString}';
       pgn = '$pgn $comment';
     }
