@@ -85,7 +85,7 @@ String formatGatingMoveAlgebraic({
   if (variant.gatingMode == GatingMode.fixed && simplifyFixedGating) {
     return alg;
   }
-  alg = '$alg/${variant.pieces[move.dropPiece].symbol.toLowerCase()}';
+  alg = '$alg/${variant.pieces[move.dropPiece.value].symbol.toLowerCase()}';
   if (move.child.castling) {
     String dropSq = move.dropOnRookSquare
         ? variant.boardSize.squareName(move.child.castlingPieceSquare!)
@@ -103,7 +103,7 @@ String formatGatingMovePretty({
 }) {
   String san =
       '${formatter(move.child, checkType)}/'
-      '${variant.pieces[move.dropPiece].symbol}';
+      '${variant.pieces[move.dropPiece.value].symbol}';
   if (move.castling) {
     String dropSq = move.dropOnRookSquare
         ? variant.boardSize.squareName(move.child.castlingPieceSquare!)
@@ -124,14 +124,14 @@ String formatDropMoveAlgebraic({
   required DropMove move,
   required BuiltVariant variant,
 }) =>
-    '${variant.pieces[move.piece].symbol.toLowerCase()}${move.algebraic(variant.boardSize)}';
+    '${variant.pieces[move.piece.value].symbol.toLowerCase()}${move.algebraic(variant.boardSize)}';
 
 String formatDropMovePretty({
   required DropMove move,
   required BuiltVariant variant,
   CheckType? checkType,
 }) {
-  PieceDefinition pieceDef = variant.pieces[move.piece];
+  PieceDefinition pieceDef = variant.pieces[move.piece.value];
   String san = '@${variant.boardSize.squareName(move.to)}';
   if (!pieceDef.type.noSanSymbol) {
     san = '${pieceDef.symbol.toUpperCase()}$san';
@@ -152,7 +152,7 @@ String getStandardDisambiguator({
   required BuiltVariant variant,
   required BishopState state,
 }) {
-  int piece = state.board[move.from].type;
+  final piece = state.board[move.from].kind;
   int fromFile = variant.boardSize.file(move.from);
   bool ambiguity = false;
   bool needRank = false;
@@ -162,7 +162,7 @@ String getStandardDisambiguator({
     if (m.handDrop) continue;
     if (m.from == move.from) continue;
     if (m.to != move.to) continue;
-    if (piece != state.board[m.from].type) continue;
+    if (piece != state.board[m.from].kind) continue;
     ambiguity = true;
     if (variant.boardSize.file(m.from) == fromFile) {
       needRank = true;

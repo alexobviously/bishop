@@ -44,18 +44,20 @@ class const EffectMoveProcessor<T extends Move>(
 class ActionMoveProcessor<T extends Move>(
   final ActionDefinition action,
 ) extends EffectMoveProcessor<T> {
-  this : super(
+  this
+    : super(
         (variant) =>
             (params) => action(
               ActionTrigger(
-                event: ActionEvent.beforeMove,
+                event: .beforeMove,
                 variant: variant,
                 state: params.state,
                 move: params.move,
-                piece:
-                    params.move.promoPiece ??
-                    params.move.dropPiece ??
-                    params.state.board[params.move.from],
+                piece: switch (params.move.promoPiece ??
+                    params.move.dropPiece) {
+                  final kind? => .make(kind, params.state.turn),
+                  null => params.state.board[params.move.from],
+                },
               ),
             ),
       );
@@ -70,11 +72,12 @@ class DetonateMoveProcessor({
   final List<String>? immunePieces,
   final bool alwaysSuicide = true,
 }) extends ActionMoveProcessor<StaticMove> {
-  this : super(
-         ActionDefinitions.explosion(
-           area,
-           immunePieces: immunePieces,
-           alwaysSuicide: alwaysSuicide,
-         ),
-       );
+  this
+    : super(
+        ActionDefinitions.explosion(
+          area,
+          immunePieces: immunePieces,
+          alwaysSuicide: alwaysSuicide,
+        ),
+      );
 }

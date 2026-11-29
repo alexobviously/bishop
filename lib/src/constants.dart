@@ -12,7 +12,7 @@ extension type const Colour(int value) implements int {
   bool get isNeutral => value >= neutralHostile.value;
 }
 
-typedef Hand = List<int>;
+typedef Hand = List<PieceKind>;
 
 // TODO: there's a lot of stuff here now, maybe refactor and not call this constants?
 class Bishop {
@@ -27,7 +27,7 @@ class Bishop {
   static const int boardStart = 0;
   static const int invalid = -1;
   static const int hand = -2;
-  static const Square empty = 0;
+  static const SquareContent empty = .empty;
   static const defaultSeed = 7363661891;
 
   static const List<int> playerDirection = [-1, 1, -1, -1];
@@ -279,7 +279,7 @@ typedef MoveChecker = bool Function(MoveParams params);
 typedef PieceMoveChecker = bool Function(PieceMoveParams params);
 
 class MoveParams {
-  final int colour;
+  final Colour colour;
   final BishopState state;
   final BuiltVariant variant;
 
@@ -296,7 +296,7 @@ class PieceMoveParams extends MoveParams {
   final int from;
   final MoveDefinition moveDefinition;
 
-  int get piece => state.board[from];
+  SquareContent get piece => state.board[from];
 
   const PieceMoveParams({
     required super.colour,

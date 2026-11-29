@@ -1,10 +1,12 @@
+import 'square.dart';
+
 class const MoveGenParams({
   required final bool captures,
   required final bool quiet,
   required final bool castling,
   required final bool legal,
   final bool ignorePieces = false,
-  final int? pieceType,
+  final PieceKind? pieceType,
   final int? onlySquare,
   final bool onlyOne = false,
 }) {
@@ -33,7 +35,7 @@ class const MoveGenParams({
     castling: false,
     legal: false,
   );
-  factory pieceCaptures(int pieceType) => MoveGenParams(
+  factory pieceCaptures(PieceKind pieceType) => MoveGenParams(
     captures: true,
     quiet: false,
     castling: false,

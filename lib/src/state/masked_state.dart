@@ -58,7 +58,7 @@ class const MaskedState({
   factory fromBishopState(
     BishopState state,
     List<int> mask, {
-    List<int>? board,
+    List<SquareContent>? board,
     List<Hand>? hands,
     List<Hand>? gates,
     List<int>? pieces,
@@ -88,7 +88,7 @@ class const MaskedState({
   @override
   MaskedState copyWith({
     List<int>? mask,
-    List<int>? board,
+    List<SquareContent>? board,
     Move? move,
     StateMeta? meta,
     Colour? turn,

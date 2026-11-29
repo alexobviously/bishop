@@ -4,7 +4,8 @@
 - Fixed parsing PGNs without a space between the move number and the move (e.g. `1.d4` instead of `1. d4`), as found in e.g. PGN Mentor format (#76).
 - Made PGN parser discard variations, NAGs (!!, !?, etc) and annotations _for now_. This allows more complex PGNs to be parsed, even though we don't support those things yet (#73).
 - Some improvements to built-in default engine to make it more useful: MVV-LVA ordering, quiescence search, transposition tables, killer move heuristic.
-- BREAKING: `CastlingRights` is now an extension type and the implementation details have changed a bit (for the better!)
+- BREAKING: `CastlingRights` is now an extension type and the implementation details have changed a bit (for the better!).
+- BREAKING: All references to square content, pieces, piece types, have been migrated to extension types: `SquareContent`, `Piece` and `PieceKind`. This provides a ton of type safety, and I fixed a bunch of bugs in the process that were caused by ambiguous `int` usage (e.g. using a piece kind as if it was a full square content represnetation).
 
 ### 1.4.4
 - Fixed Chess960 short castling in the case where the king is on B and rook is on C.

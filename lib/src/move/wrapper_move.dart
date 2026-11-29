@@ -5,18 +5,17 @@ part of 'move.dart';
 class const WrapperMove({
   required final StandardMove child,
 }) implements Move {
-
   @override
   bool get capture => child.capture;
 
   @override
-  int? get capturedPiece => child.capturedPiece;
+  SquareContent? get capturedPiece => child.capturedPiece;
 
   @override
   bool get castling => child.castling;
 
   @override
-  int? get dropPiece => child.dropPiece;
+  PieceKind? get dropPiece => child.dropPiece;
 
   @override
   bool get enPassant => child.enPassant;
@@ -31,7 +30,7 @@ class const WrapperMove({
   bool get handDrop => child.handDrop;
 
   @override
-  int? get promoPiece => child.promoPiece;
+  PieceKind? get promoPiece => child.promoPiece;
 
   @override
   bool get promotion => child.promotion;

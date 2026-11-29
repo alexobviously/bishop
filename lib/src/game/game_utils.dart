@@ -20,11 +20,11 @@ extension GameUtils on Game {
     int eval = 0;
     for (int i = 0; i < size.numIndices; i++) {
       if (!size.onBoard(i)) continue;
-      Square square = board[i];
+      final square = board[i];
       if (square.isNotEmpty) {
         Colour colour = square.colour;
-        int type = square.type;
-        int value = variant.pieces[type].value;
+        final type = square.kind;
+        int value = variant.pieces[type.value].value;
         if (colour == player) {
           eval += value;
         } else {
@@ -35,11 +35,11 @@ extension GameUtils on Game {
     if (variant.handsEnabled) {
       eval += state.hands![player].fold<int>(
         0,
-        (p, e) => p + variant.pieces[e].value + Bishop.handBonusValue,
+        (p, e) => p + variant.pieces[e.value].value + Bishop.handBonusValue,
       );
       eval -= state.hands![player.opponent].fold<int>(
         0,
-        (p, e) => p + variant.pieces[e].value + Bishop.handBonusValue,
+        (p, e) => p + variant.pieces[e.value].value + Bishop.handBonusValue,
       );
     }
     return eval;

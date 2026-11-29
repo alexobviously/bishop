@@ -6,7 +6,7 @@ abstract class Drops {
   static DropBuilderFunction standard({bool restrictPromoPieces = true}) =>
       (MoveParams params) {
         final state = params.state;
-        Set<int> hand = state.handPieceTypes(params.colour);
+        Set<PieceKind> hand = state.handPieceTypes(params.colour);
         if (hand.isEmpty) return [];
         final variant = params.variant;
         final size = variant.boardSize;
@@ -16,10 +16,10 @@ abstract class Drops {
           if (state.board[i].isNotEmpty) continue;
           int hRank = size.rank(i);
           bool onEdgeRank = hRank == Bishop.rank1 || hRank == size.maxRank;
-          for (int p in hand) {
+          for (final p in hand) {
             if (restrictPromoPieces) {
               if (onEdgeRank &&
-                  variant.pieces[p].type.promoOptions.canPromote) {
+                  variant.pieces[p.value].type.promoOptions.canPromote) {
                 continue;
               }
             }
@@ -41,7 +41,7 @@ abstract class Drops {
       (_) => [];
 
   static DropBuilderFunction region(Region region) => (MoveParams params) {
-    Set<int> hand = params.state.handPieceTypes(params.colour);
+    Set<PieceKind> hand = params.state.handPieceTypes(params.colour);
     if (hand.isEmpty) return [];
     final size = params.variant.boardSize;
     List<Move> drops = [];

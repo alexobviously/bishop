@@ -14,7 +14,7 @@ ParseFenResult parseFen({
   bool initialPosition = false,
   int? seed,
 }) {
-  List<int>? initialBoard;
+  List<SquareContent>? initialBoard;
   if (!initialPosition) {
     initialBoard = parseFen(
       fen: variant.data.getStartPosition(seed: seed),
@@ -22,24 +22,27 @@ ParseFenResult parseFen({
       initialPosition: true,
     ).state.board;
   }
-  bool squareHasInitialPiece(int square, int piece) =>
+  bool squareHasInitialPiece(int square, Piece piece) =>
       initialPosition || initialBoard?[square].piece == piece;
   final size = variant.boardSize;
   final pieceLookup = variant.pieceIndexLookup;
 
-  List<int> board = List.filled(variant.boardSize.numSquares * 2, 0);
+  List<SquareContent> board = List.filled(
+    variant.boardSize.numSquares * 2,
+    .empty,
+  );
   List<String> sections = fen.split(' ');
 
   // Parse hands for variants with drops
-  List<List<int>>? hands;
-  List<List<int>>? gates;
+  List<Hand>? hands;
+  List<Hand>? gates;
   List<int> pieces = List.filled(
     (variant.pieces.length + 1) * Bishop.numPlayers,
     0,
   );
   List<int> checks = [0, 0];
   if (variant.handsEnabled || variant.gatingMode == .flex) {
-    List<List<int>> temp = List.generate(Bishop.numPlayers, (_) => []);
+    List<Hand> temp = List.generate(Bishop.numPlayers, (_) => []);
     RegExp handRegex = RegExp(r'\[([A-Za-z]+)\]');
     RegExpMatch? handMatch = handRegex.firstMatch(sections[0]);
     if (handMatch != null) {
@@ -50,9 +53,9 @@ ParseFenResult parseFen({
         Colour colour = c == upper ? .white : .black;
         if (c == '*') colour = .neutralPassive;
         if (pieceLookup.containsKey(upper)) {
-          int piece = pieceLookup[upper]!;
+          final piece = pieceLookup[upper]!;
           temp[colour].add(piece);
-          pieces[makePiece(piece, colour)]++;
+          pieces[Piece.from(piece, colour).value]++;
         }
       }
     }
@@ -83,7 +86,7 @@ ParseFenResult parseFen({
   // Process fixed gates, for variants like musketeer.
   // gate/rbn...BNR/GATE
   if (variant.gatingMode == GatingMode.fixed) {
-    gates = [List.filled(size.h, 0), List.filled(size.h, 0)];
+    gates = [List.filled(size.h, .none), List.filled(size.h, .none)];
     // extract the first and last segments
     List<String> fileStrings = sections[0].split('/');
     List<String> gateStrings = [
@@ -112,9 +115,9 @@ ParseFenResult parseFen({
 
         if (pieceLookup.containsKey(symbol)) {
           // it's a piece
-          int piece = pieceLookup[symbol]!;
+          final piece = pieceLookup[symbol]!;
           gates[1 - i][squareIndex] = piece;
-          pieces[makePiece(piece, Colour(1 - i))]++;
+          pieces[Piece.from(piece, Colour(1 - i)).value]++;
           squareIndex++;
         }
       }
@@ -149,18 +152,18 @@ ParseFenResult parseFen({
         throw ('Invalid FEN: rank overflow [$c, $sq]');
       }
       // it's a piece
-      int pieceIndex = pieceLookup[symbol]!;
+      final pieceIndex = pieceLookup[symbol]!;
       Colour colour = c == symbol ? Bishop.white : Bishop.black;
       if (symbol == '*') colour = Bishop.neutralPassive; // todo: not this
-      Square piece = makePiece(pieceIndex, colour);
-      board[sq] = squareHasInitialPiece(sq, piece)
+      final piece = SquareContent.make(pieceIndex, colour);
+      board[sq] = squareHasInitialPiece(sq, piece.piece)
           ? piece.setInitialState(true)
           : piece;
-      pieces[piece.piece]++;
-      if (variant.pieces[pieceIndex].type.royal) {
+      pieces[piece.piece.value]++;
+      if (variant.pieces[pieceIndex.value].type.royal) {
         royalSquares[colour] = sq;
       }
-      if (variant.pieces[pieceIndex].type.castling) {
+      if (variant.pieces[pieceIndex.value].type.castling) {
         castlingSquares[colour] = sq;
       }
       sq++;
@@ -242,7 +245,7 @@ class const CastlingSetup({
 CastlingSetup setupCastling({
   required String castlingString,
   required List<int> castlingSquares,
-  required List<int> board,
+  required List<SquareContent> board,
   required BuiltVariant variant,
 }) {
   if (castlingString == '-') {
@@ -285,7 +288,7 @@ CastlingSetup setupCastling({
       int r = i * (size.v - 1) * size.north;
       bool kingside = false;
       for (int j = 0; j < size.h; j++) {
-        int piece = board[r + j].type;
+        final piece = board[r + j].kind;
         if (piece == variant.castlingPiece) {
           kingside = true;
         } else if (piece == variant.rookPiece) {

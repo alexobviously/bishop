@@ -67,7 +67,7 @@ void main() {
 
       g.makeMoveSan('a6=Q');
       expect(
-        g.board[g.size.squareNumber('a6')].type,
+        g.board[g.size.squareNumber('a6')].kind,
         g.variant.pieceIndex('Q'),
       );
     });
@@ -86,7 +86,7 @@ void main() {
 
       g.makeMoveSan('e3=Q');
       expect(
-        g.board[g.size.squareNumber('e3')].type,
+        g.board[g.size.squareNumber('e3')].kind,
         g.variant.pieceIndex('Q'),
       );
     });

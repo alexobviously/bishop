@@ -72,14 +72,14 @@ class Zobrist {
 
   /// Computes the hash of [state].
   int compute(BishopState state) {
-    List<int> board = state.board;
+    List<SquareContent> board = state.board;
     int hash = 0;
     for (int i = 0; i < board.length; i++) {
-      if (board[i].isNotEmpty) hash ^= table[i][board[i].piece];
+      if (board[i].isNotEmpty) hash ^= table[i][board[i].piece.value];
     }
     if (state.epSquare != null) hash ^= table[state.epSquare!][meta];
     hash ^= table[castling][state.castlingRights.value];
-    if (state.turn == Bishop.black) hash ^= table[turn][meta];
+    if (state.turn == .black) hash ^= table[turn][meta];
     // todo: hands and gates
 
     return hash;

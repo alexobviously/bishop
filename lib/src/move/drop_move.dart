@@ -5,7 +5,7 @@ part of 'move.dart';
 /// part of `StandardMove`.
 class const DropMove({
   @override required final int to,
-  required final int piece,
+  required final PieceKind piece,
 }) extends Move {
   @override
   bool get handDrop => true;
@@ -13,7 +13,7 @@ class const DropMove({
   int get from => Bishop.hand;
 
   @override
-  int get dropPiece => piece;
+  PieceKind get dropPiece => piece;
 
   String algebraic(BoardSize size) => '@${size.squareName(to)}';
 }

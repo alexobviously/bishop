@@ -85,22 +85,21 @@ class MaterialConditions<T> {
 }
 
 extension ConvertMaterialConditions on MaterialConditions<String> {
-  /// Converts String-form `MaterialConditions` into int-form, based on [pieces].
-  MaterialConditions<int> convert(List<PieceDefinition> pieces) {
-    int pieceIndex(String symbol) =>
-        pieces.indexWhere((p) => p.symbol == symbol);
-    List<int> pieceIndices(List<String> symbols) =>
-        symbols.map(pieceIndex).where((p) => p >= 0).toList();
-    if (!enabled) {
-      return const MaterialConditions(enabled: false);
-    } else {
-      return MaterialConditions(
-        enabled: true,
-        soloMaters: pieceIndices(soloMaters),
-        pairMaters: pieceIndices(pairMaters),
-        combinedPairMaters: pieceIndices(combinedPairMaters),
-        specialCases: specialCases.map(pieceIndices).toList(),
-      );
-    }
+  /// Converts String-form `MaterialConditions` into `PieceKind`-form,
+  /// based on [pieces].
+  MaterialConditions<PieceKind> convert(List<PieceDefinition> pieces) {
+    if (!enabled) return const MaterialConditions(enabled: false);
+    PieceKind pieceIndex(String symbol) =>
+        PieceKind(pieces.indexWhere((p) => p.symbol == symbol));
+    List<PieceKind> pieceIndices(List<String> symbols) =>
+        symbols.map(pieceIndex).where((p) => p.value >= 0).toList();
+
+    return MaterialConditions(
+      enabled: true,
+      soloMaters: pieceIndices(soloMaters),
+      pairMaters: pieceIndices(pairMaters),
+      combinedPairMaters: pieceIndices(combinedPairMaters),
+      specialCases: specialCases.map(pieceIndices).toList(),
+    );
   }
 }

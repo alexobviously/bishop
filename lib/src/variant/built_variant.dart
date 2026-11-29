@@ -4,22 +4,22 @@ class const BuiltVariant({
   required final Variant data,
   required final List<PieceDefinition> pieces,
   required final Map<String, PieceDefinition> pieceLookup,
-  required final Map<String, int> pieceIndexLookup,
-  required final List<int> promotionPieces,
-  required final List<int> promotablePieces,
-  final Map<int, int>? promoLimits,
-  final Map<int, List<int>>? promoMap,
+  required final Map<String, PieceKind> pieceIndexLookup,
+  required final List<PieceKind> promotionPieces,
+  required final List<PieceKind> promotablePieces,
+  final Map<PieceKind, int>? promoLimits,
+  final Map<PieceKind, List<PieceKind>>? promoMap,
   final PromotionBuilder? promotionBuilder,
   final DropBuilderFunction? dropBuilder,
   final MoveChecker? passChecker,
   final PieceMoveChecker? firstMoveChecker,
-  required final int epPiece,
-  required final int castlingPiece,
-  required final int rookPiece,
-  required final int royalPiece,
-  required final MaterialConditions<int> materialConditions,
+  required final PieceKind epPiece,
+  required final PieceKind castlingPiece,
+  required final PieceKind rookPiece,
+  required final PieceKind royalPiece,
+  required final MaterialConditions<PieceKind> materialConditions,
   required final Map<String, BuiltRegion> regions,
-  required final Map<int, List<String>> winRegions,
+  required final Map<Piece, List<String>> winRegions,
   required final List<Action> actions,
   required final Map<ActionEvent, List<Action>> actionsByEvent,
   final StateTransformFunction? stateTransformer,
@@ -32,22 +32,22 @@ class const BuiltVariant({
     Variant? data,
     List<PieceDefinition>? pieces,
     Map<String, PieceDefinition>? pieceLookup,
-    Map<String, int>? pieceIndexLookup,
-    List<int>? promotionPieces,
-    List<int>? promotablePieces,
-    Map<int, int>? promoLimits,
-    Map<int, List<int>>? promoMap,
+    Map<String, PieceKind>? pieceIndexLookup,
+    List<PieceKind>? promotionPieces,
+    List<PieceKind>? promotablePieces,
+    Map<PieceKind, int>? promoLimits,
+    Map<PieceKind, List<PieceKind>>? promoMap,
     PromotionBuilder? promotionBuilder,
     DropBuilderFunction? dropBuilder,
     MoveChecker? passChecker,
     PieceMoveChecker? firstMoveChecker,
-    int? royalPiece,
-    int? epPiece,
-    int? castlingPiece,
-    int? rookPiece,
-    MaterialConditions<int>? materialConditions,
+    PieceKind? royalPiece,
+    PieceKind? epPiece,
+    PieceKind? castlingPiece,
+    PieceKind? rookPiece,
+    MaterialConditions<PieceKind>? materialConditions,
     Map<String, BuiltRegion>? regions,
-    Map<int, List<String>>? winRegions,
+    Map<Piece, List<String>>? winRegions,
     List<Action>? actions,
     Map<ActionEvent, List<Action>>? actionsByEvent,
     StateTransformFunction? stateTransformer,
@@ -88,10 +88,10 @@ class const BuiltVariant({
   factory fromData(Variant data) {
     data = data.normalise();
 
-    Map<int, List<String>> winRegions = {};
+    Map<Piece, List<String>> winRegions = {};
     List<PieceDefinition> pieces = [PieceDefinition.empty()];
     Map<String, PieceDefinition> pieceLookup = {};
-    Map<String, int> pieceIndexLookup = {};
+    Map<String, PieceKind> pieceIndexLookup = {};
     List<Action> actions = [...data.actions];
     data.pieceTypes.forEach((s, p) {
       int value = p.royal ? Bishop.mateUpper : p.value;
@@ -101,7 +101,7 @@ class const BuiltVariant({
       PieceDefinition piece = PieceDefinition(type: p, symbol: s, value: value);
       pieces.add(piece);
       pieceLookup[s] = piece;
-      int pieceId = pieces.length - 1;
+      final pieceId = PieceKind(pieces.length - 1);
       pieceIndexLookup[s] = pieceId;
       if (p.winRegionEffects.isNotEmpty) {
         List<String> whiteWinRegions = p.winRegionEffects
@@ -113,10 +113,10 @@ class const BuiltVariant({
             .map((e) => e.blackRegion!)
             .toList();
         if (whiteWinRegions.isNotEmpty) {
-          winRegions[makePiece(pieceId, Bishop.white)] = whiteWinRegions;
+          winRegions[.from(pieceId, .white)] = whiteWinRegions;
         }
         if (blackWinRegions.isNotEmpty) {
-          winRegions[makePiece(pieceId, Bishop.black)] = blackWinRegions;
+          winRegions[.from(pieceId, .black)] = blackWinRegions;
         }
       }
       actions.addAll(p.actions.map((e) => e.forPieceType(pieceId)));
@@ -127,11 +127,13 @@ class const BuiltVariant({
         e: actions.where((a) => a.event == e).toList(),
     };
 
-    Map<int, List<int>>? promoMap = {};
+    Map<PieceKind, List<PieceKind>>? promoMap = {};
     for (final p in pieces.asMap().entries) {
       final promotesTo = p.value.type.promoOptions.promotesTo;
       if (promotesTo == null) continue;
-      promoMap[p.key] = promotesTo.map((e) => pieceIndexLookup[e]!).toList();
+      promoMap[PieceKind(p.key)] = promotesTo
+          .map((e) => pieceIndexLookup[e]!)
+          .toList();
     }
     if (promoMap.isEmpty) promoMap = null;
 
@@ -146,28 +148,36 @@ class const BuiltVariant({
           .asMap()
           .entries
           .where((e) => e.value.type.promoOptions.canPromoteTo)
-          .map((e) => e.key)
+          .map((e) => PieceKind(e.key))
           .toList(),
       promotablePieces: pieces
           .asMap()
           .entries
           .where((e) => e.value.type.promoOptions.canPromote)
-          .map((e) => e.key)
+          .map((e) => PieceKind(e.key))
           .toList(),
       promoLimits: data.promotionOptions.pieceLimits?.map(
         (k, v) => MapEntry(pieceIndexLookup[k]!, v),
       ),
       promoMap: promoMap,
-      royalPiece: pieces.indexWhere((p) => p.type.royal),
-      epPiece: data.enPassant
-          ? pieces.indexWhere((p) => p.type.enPassantable)
-          : Bishop.invalid,
-      castlingPiece: data.castling
-          ? pieces.indexWhere((p) => p.type.castling)
-          : Bishop.invalid,
-      rookPiece: data.castling
-          ? pieces.indexWhere((p) => p.symbol == data.castlingOptions.rookPiece)
-          : Bishop.invalid,
+      royalPiece: PieceKind(pieces.indexWhere((p) => p.type.royal)),
+      epPiece: PieceKind(
+        data.enPassant
+            ? pieces.indexWhere((p) => p.type.enPassantable)
+            : Bishop.invalid,
+      ),
+      castlingPiece: PieceKind(
+        data.castling
+            ? pieces.indexWhere((p) => p.type.castling)
+            : Bishop.invalid,
+      ),
+      rookPiece: PieceKind(
+        data.castling
+            ? pieces.indexWhere(
+                (p) => p.symbol == data.castlingOptions.rookPiece,
+              )
+            : Bishop.invalid,
+      ),
       materialConditions: data.materialConditions.convert(pieces),
       regions: data.regions.map((k, v) => MapEntry(k, v.build(data.boardSize))),
       winRegions: winRegions,
@@ -199,9 +209,9 @@ class const BuiltVariant({
 
   factory standard() => BuiltVariant.fromData(Variant.standard());
 
-  PieceType pieceType(int piece, [int? square]) {
+  PieceType pieceType(Piece piece, [int? square]) {
     // TODO: make this more efficient by building some of these values in advance
-    final pd = pieces[piece.type];
+    final pd = pieces[piece.kind.value];
     if (square == null ||
         !hasRegions ||
         pd.type.regionEffects.isEmpty ||
@@ -230,8 +240,8 @@ class const BuiltVariant({
 
   /// For use with restricted movement regions - determines whether it is
   /// allowed for [piece] to move to [square].
-  bool allowMovement(int piece, int square) {
-    final pd = pieces[piece.type];
+  bool allowMovement(Piece piece, int square) {
+    final pd = pieces[piece.kind.value];
     if (regions.isEmpty || pd.type.regionEffects.isEmpty) {
       return true;
     }
@@ -249,8 +259,9 @@ class const BuiltVariant({
 
   /// Determins whether [piece] (including colour) is in one of its win
   /// regions, if it has any.
-  bool inWinRegion(int piece, int square) {
+  bool inWinRegion(Piece piece, int square) {
     if (!pieceHasWinRegions(piece)) return false;
+
     for (String r in winRegions[piece]!) {
       final region = regions[r];
       if (region == null) continue;
@@ -258,21 +269,22 @@ class const BuiltVariant({
         return true;
       }
     }
+
     return false;
   }
 
-  int pieceIndex(String symbol) => pieces.indexWhere((p) => p.symbol == symbol);
-  List<int> pieceIndices(List<String> symbols) =>
-      symbols.map(pieceIndex).where((p) => p >= 0).toList();
+  PieceKind pieceIndex(String symbol) =>
+      PieceKind(pieces.indexWhere((p) => p.symbol == symbol));
+  List<PieceKind> pieceIndices(List<String> symbols) =>
+      symbols.map(pieceIndex).where((p) => p.value >= 0).toList();
 
-  String pieceSymbol(int type, [Colour colour = .white]) =>
-      pieces[type].char(colour);
+  String pieceSymbol(PieceKind type, [Colour colour = .white]) =>
+      pieces[type.value].char(colour);
 
-  int pieceFromSymbol(String symbol) {
-    String upper = symbol.toUpperCase();
-    int type = pieceIndex(upper);
-    Colour colour = symbol == upper ? .white : .black;
-    return makePiece(type, colour);
+  Piece pieceFromSymbol(String symbol) {
+    final upper = symbol.toUpperCase();
+    final type = pieceIndex(upper);
+    return Piece.from(type, symbol == upper ? .white : .black);
   }
 
   /// A human-friendly name.
@@ -286,7 +298,7 @@ class const BuiltVariant({
   Map<String, PieceType> get pieceTypes => data.pieceTypes;
 
   /// The first piece type in the piece map that's promotable.
-  int get defaultPromotablePiece => promotablePieces.first;
+  PieceKind get defaultPromotablePiece => promotablePieces.first;
 
   /// The castling rules for this VariantData.
   CastlingOptions get castlingOptions => data.castlingOptions;
@@ -350,7 +362,7 @@ class const BuiltVariant({
   bool get hasWinRegions => winRegions.isNotEmpty;
 
   /// [piece] should contain its colour.
-  bool pieceHasWinRegions(int piece) => winRegions.containsKey(piece);
+  bool pieceHasWinRegions(Piece piece) => winRegions.containsKey(piece);
 
   /// Whether this variant has actions for [event].
   bool hasActionsForEvent(ActionEvent event) =>
@@ -391,25 +403,24 @@ class const BuiltVariant({
     return effects;
   }
 
-  List<int> getPromoPieces({
+  /// Returns kinds of pieces that can be promoted to.
+  List<PieceKind> getPromoPieces({
     BishopState? state,
-    PieceType? pieceType,
-    int? pieceIndex,
+    PieceKind? pieceIndex,
   }) {
-    bool checkPromoMap =
-        promoMap != null && pieceType != null && pieceIndex != null;
+    bool checkPromoMap = promoMap != null && pieceIndex != null;
     bool checkLimits = promoLimits != null && state != null;
     if (!checkPromoMap && !checkLimits) return promotionPieces;
 
-    List<int> promoPieces = checkPromoMap
+    List<PieceKind> promoPieces = checkPromoMap
         ? [...promoMap![pieceIndex] ?? promotionPieces]
         : [...promotionPieces];
 
     if (checkLimits) {
-      for (int p in promoLimits!.keys) {
+      for (final p in promoLimits!.keys) {
         if (promoPieces.contains(p)) {
           int remaining =
-              promoLimits![p]! - state.pieces[makePiece(p, state.turn)];
+              promoLimits![p]! - state.pieces[Piece.from(p, state.turn).value];
           if (remaining < 1) {
             promoPieces.remove(p);
           }
@@ -428,9 +439,10 @@ class const BuiltVariant({
     PieceType? pieceType,
   }) {
     if (promotionBuilder == null) return null;
-    int piece = state.board[base.from].type;
-    pieceType ??= this.pieceType(piece, base.from);
+    final square = state.board[base.from];
+    pieceType ??= this.pieceType(square.piece, base.from);
     if (!pieceType.promoOptions.canPromote) return null;
+
     final params = PromotionParams(
       move: base,
       state: state,
@@ -438,23 +450,25 @@ class const BuiltVariant({
       pieceType: pieceType,
       promoPieces: getPromoPieces(
         state: state,
-        pieceType: pieceType,
-        pieceIndex: piece,
+        pieceIndex: square.kind,
       ),
     );
-    List<StandardMove>? moves = promotionBuilder!(params);
-    return moves;
+
+    return promotionBuilder!(params);
   }
 
   /// Generate all drop moves for player [colour] in [state].
-  List<Move>? generateDrops({required BishopState state, required int colour}) {
+  List<Move>? generateDrops({
+    required BishopState state,
+    required Colour colour,
+  }) {
     if (dropBuilder == null) return null;
     final params = MoveParams(colour: colour, state: state, variant: this);
     return dropBuilder!(params);
   }
 
   /// Determines whether player [colour] can pass their turn in [state].
-  bool canPass({required BishopState state, required int colour}) =>
+  bool canPass({required BishopState state, required Colour colour}) =>
       passChecker?.call(
         MoveParams(colour: colour, state: state, variant: this),
       ) ??
@@ -463,7 +477,7 @@ class const BuiltVariant({
   bool canFirstMove({
     required BishopState state,
     required int from,
-    required int colour,
+    required Colour colour,
     required MoveDefinition moveDefinition,
   }) =>
       firstMoveChecker?.call(
@@ -515,7 +529,7 @@ class const BuiltVariant({
     bool fullPiece = false,
   }) => input.map(
     (k, v) => MapEntry<int, T>(
-      fullPiece ? pieceFromSymbol(k) : pieceIndex(k.toUpperCase()),
+      fullPiece ? pieceFromSymbol(k).value : pieceIndex(k.toUpperCase()).value,
       v,
     ),
   );
@@ -525,7 +539,9 @@ class const BuiltVariant({
     bool fullPiece = false,
   }) => input.map(
     (k, v) => MapEntry<String, T>(
-      fullPiece ? pieceSymbol(k.type, k.colour) : pieces[k].symbol,
+      fullPiece
+          ? pieceSymbol(Piece(k).kind, Piece(k).colour)
+          : pieces[k].symbol,
       v,
     ),
   );

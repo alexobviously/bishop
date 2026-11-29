@@ -10,7 +10,7 @@ part of '../base_actions.dart';
 /// created.
 class ActionImmortality extends Action {
   final String? pieceType;
-  final int? pieceIndex;
+  final PieceKind? pieceIndex;
   final int? flag;
 
   ActionImmortality({
@@ -29,7 +29,7 @@ class ActionImmortality extends Action {
        );
 
   @override
-  Action forPieceType(int type) => ActionImmortality(
+  Action forPieceType(PieceKind type) => ActionImmortality(
     pieceIndex: type,
     flag: flag,
     event: event,
@@ -56,7 +56,7 @@ class ImmortalityAdapter extends BishopTypeAdapter<ActionImmortality> {
     return {
       if (e.event != ActionEvent.afterMove) 'event': e.event.export(),
       if (e.pieceType != null) 'pieceType': e.pieceType,
-      if (e.pieceIndex != null) 'pieceIndex': e.pieceIndex,
+      if (e.pieceIndex != null) 'pieceIndex': e.pieceIndex!.value,
       if (e.flag != null) 'flag': e.flag,
     };
   }
