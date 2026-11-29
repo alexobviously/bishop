@@ -30,7 +30,7 @@ class InvalidMoveResult extends GameResult {
 }
 
 class WonGame extends GameResult {
-  final int winner;
+  final Colour winner;
   const WonGame({required this.winner});
 
   @override
@@ -40,7 +40,7 @@ class WonGame extends GameResult {
   String get readable => '${Bishop.playerName[winner]} won';
 
   @override
-  String get scoreString => winner == Bishop.white ? '1-0' : '0-1';
+  String get scoreString => winner == .white ? '1-0' : '0-1';
 }
 
 class DrawnGame extends GameResult {
@@ -219,7 +219,7 @@ class DrawnGamePoints extends DrawnGame {
 }
 
 class DrawnGameEnteredRegion extends DrawnGame {
-  final int player;
+  final Colour player;
   final int square;
   const DrawnGameEnteredRegion({required this.player, required this.square});
 
@@ -232,7 +232,7 @@ class DrawnGameEnteredRegion extends DrawnGame {
 }
 
 class DrawnGameExitedRegion extends DrawnGame {
-  final int player;
+  final Colour player;
   final int square;
   const DrawnGameExitedRegion({required this.player, required this.square});
 

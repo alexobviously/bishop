@@ -2,7 +2,7 @@ import 'package:bishop/bishop.dart';
 
 typedef MoveGenFunction<T extends Move> = List<T> Function({
   required BishopState state,
-  required int player,
+  required Colour player,
   MoveGenParams params,
 });
 

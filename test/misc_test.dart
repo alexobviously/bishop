@@ -102,4 +102,64 @@ void main() {
     expect(g.result, isA<WonGameElimination>());
     expect(g.winner, Bishop.white);
   });
+  test('BishopState.pieceCount accepts Colour', () {
+    final standard = Game();
+    expect(standard.state.pieceCount(.white), 16);
+    expect(standard.state.pieceCount(.black), 16);
+
+    final asymmetric = Game(fen: '4k3/8/8/8/8/8/PPPP4/4K3 w - - 0 1');
+    expect(asymmetric.state.pieceCount(.white), 5);
+    expect(asymmetric.state.pieceCount(.black), 1);
+    expect(
+      asymmetric.state.pieceCount(.white),
+      asymmetric.state.whitePieceCount,
+    );
+    expect(
+      asymmetric.state.pieceCount(.black),
+      asymmetric.state.blackPieceCount,
+    );
+  });
+  test('BuiltVariant.generateCustomMoves & MoveGenFunction use Colour', () {
+    final variant = Variant.standard().copyWith(
+      moveGenerators: [_TestCustomMoveGenerator()],
+    );
+    final g = Game(
+      variant: variant,
+      fen: '4k3/8/8/8/8/8/8/4K3 w - - 0 1',
+    );
+
+    final whiteCustom = g.variant
+        .generateCustomMoves(state: g.state, player: .white)
+        .toList();
+    expect(whiteCustom.length, 1);
+    expect(g.toAlgebraic(whiteCustom.single), 'e1f3');
+
+    final blackCustom = g.variant
+        .generateCustomMoves(state: g.state, player: .black)
+        .toList();
+    expect(blackCustom, isEmpty);
+
+    final whiteMoves = g.generateLegalMoves();
+    expect(whiteMoves.any((m) => g.toAlgebraic(m) == 'e1f3'), isTrue);
+    expect(g.makeMoveString('e1f3'), isTrue);
+
+    final blackMoves = g.generateLegalMoves();
+    expect(blackMoves.any((m) => g.toAlgebraic(m) == 'e1f3'), isFalse);
+  });
+}
+
+class _TestCustomMoveGenerator extends MoveGenerator {
+  @override
+  MoveGenFunction build(BuiltVariant variant) =>
+      ({
+        required BishopState state,
+        required Colour player,
+        MoveGenParams params = MoveGenParams.normal,
+      }) {
+        if (player != .white) return [];
+        final from = variant.boardSize.squareNumber('e1');
+        final to = variant.boardSize.squareNumber('f3');
+        if (state.board[from].isEmpty) return [];
+        return [StandardMove(from: from, to: to)];
+      };
 }

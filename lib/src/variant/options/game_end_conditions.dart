@@ -40,9 +40,9 @@ class GameEndConditionSet {
   bool get hasCheckLimit =>
       white.checkLimit != null || black.checkLimit != null;
 
-  GameEndConditions operator [](int index) {
-    if (index == Bishop.white) return white;
-    if (index == Bishop.black) return black;
+  GameEndConditions operator [](Colour colour) {
+    if (colour == .white) return white;
+    if (colour == .black) return black;
     throw RangeError('index can only be 0 or 1');
   }
 

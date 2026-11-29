@@ -49,7 +49,7 @@ extension GameEndings on Game {
   }
 
   /// Returns the player who won the game, or null if the game is drawn or ongoing.
-  int? get winner {
+  Colour? get winner {
     final r = result;
     if (r is WonGame) return r.winner;
     return null;
@@ -122,12 +122,12 @@ extension GameEndings on Game {
   /// True if the game state is any kind of win/loss.
   bool get won => result is WonGame;
 
-  bool wonBy(int colour, {bool ignoreSoftResults = false}) =>
+  bool wonBy(Colour colour, {bool ignoreSoftResults = false}) =>
       ((!ignoreSoftResults || !(state.result?.soft ?? false)) &&
       state.result is WonGame &&
       (state.result as WonGame).winner == colour);
 
-  bool lostBy(int colour, {bool ignoreSoftResults = false}) =>
+  bool lostBy(Colour colour, {bool ignoreSoftResults = false}) =>
       ((!ignoreSoftResults || !(state.result?.soft ?? false)) &&
       state.result is WonGame &&
       (state.result as WonGame).winner != colour);
