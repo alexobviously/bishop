@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:bishop/bishop.dart';
 import 'package:test/test.dart';
 
@@ -116,6 +118,93 @@ void main() {
       );
       g.makeMoveString('f7f8b');
       expect(g.state.pieceOnSquare('f8'), 'b');
+    });
+    test('ActionCheckPieceCount scoped to specific Colour', () {
+      final blackScoped = Variant.standard().withAction(
+        ActionCheckPieceCount(pieceType: 'N', count: 1, player: .black),
+      );
+      final g1 = Game(
+        variant: blackScoped,
+        fen: '4k3/8/8/8/8/4n3/4Q3/4K3 w - - 0 1',
+      );
+      expect(g1.makeMoveString('e2e3'), isTrue);
+      expect(g1.result, isA<WonGameElimination>());
+      expect(g1.winner, Colour.white);
+
+      final whiteScoped = Variant.standard().withAction(
+        ActionCheckPieceCount(pieceType: 'N', count: 1, player: .white),
+      );
+      final g2 = Game(
+        variant: whiteScoped,
+        fen: '4k3/8/8/8/4N3/4r3/8/4K3 b - - 0 1',
+      );
+      expect(g2.makeMoveString('e3e4'), isTrue);
+      expect(g2.result, isA<WonGameElimination>());
+      expect(g2.winner, Colour.black);
+
+      final g3 = Game(
+        variant: whiteScoped,
+        fen: '4k3/8/8/8/4n3/4Q3/4N3/4K3 w - - 0 1',
+      );
+      expect(g3.makeMoveString('e3e4'), isTrue);
+      expect(g3.result, isNull);
+    });
+    test('CheckPieceCountAdapter JSON export & build round-trip', () {
+      final whiteAction = ActionCheckPieceCount(
+        pieceType: 'P',
+        count: 2,
+        player: .white,
+      );
+      final whiteExported = BishopSerialisation.export<Action>(
+        whiteAction,
+      ) as Map<String, dynamic>;
+      expect(whiteExported['id'], 'bishop.action.checkPieceCount');
+      expect(whiteExported['player'], Colour.white.value);
+      expect(whiteExported['count'], 2);
+      final whiteDecoded =
+          jsonDecode(jsonEncode(whiteExported)) as Map<String, dynamic>;
+      final whiteRebuilt = BishopSerialisation.build<Action>(
+        whiteDecoded,
+      ) as ActionCheckPieceCount;
+      final Colour? whitePlayer = whiteRebuilt.player;
+      expect(whitePlayer, Colour.white);
+      expect(whiteRebuilt.pieceType, 'P');
+      expect(whiteRebuilt.count, 2);
+
+      final blackAction = ActionCheckPieceCount(
+        pieceType: 'N',
+        player: .black,
+      );
+      final blackExported = BishopSerialisation.export<Action>(
+        blackAction,
+      ) as Map<String, dynamic>;
+      expect(blackExported['player'], Colour.black.value);
+      final blackDecoded =
+          jsonDecode(jsonEncode(blackExported)) as Map<String, dynamic>;
+      final blackRebuilt = BishopSerialisation.build<Action>(
+        blackDecoded,
+      ) as ActionCheckPieceCount;
+      expect(blackRebuilt.player, Colour.black);
+
+      final nullAction = ActionCheckPieceCount(pieceType: 'K');
+      final nullExported = BishopSerialisation.export<Action>(
+        nullAction,
+      ) as Map<String, dynamic>;
+      expect(nullExported.containsKey('player'), isFalse);
+      final nullRebuilt = BishopSerialisation.build<Action>(
+        nullExported,
+      ) as ActionCheckPieceCount;
+      expect(nullRebuilt.player, isNull);
+
+      final variant = Variant.standard().withAction(
+        ActionCheckPieceCount(pieceType: 'Q', player: .black),
+      );
+      final variantJson =
+          jsonDecode(jsonEncode(variant.toJson())) as Map<String, dynamic>;
+      final rebuiltVariant = Variant.fromJson(variantJson);
+      final rebuiltVariantAction =
+          rebuiltVariant.actions.single as ActionCheckPieceCount;
+      expect(rebuiltVariantAction.player, Colour.black);
     });
   });
   test('Fill Region (Kono)', () {

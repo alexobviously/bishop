@@ -373,7 +373,7 @@ class const BuiltVariant({
 
   Iterable<Move> generateCustomMoves({
     required BishopState state,
-    required int player,
+    required Colour player,
     MoveGenParams params = MoveGenParams.normal,
   }) => moveGenerators
       .map((e) => e(state: state, player: player, params: params))

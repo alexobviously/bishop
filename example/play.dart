@@ -202,11 +202,11 @@ void selectColour() {
   );
   final input = (stdin.readLineSync() ?? '').toLowerCase();
   if (['w', 'white'].contains(input)) {
-    colour = Bishop.white;
+    colour = .white;
   } else if (['b', 'black'].contains(input)) {
-    colour = Bishop.black;
+    colour = .black;
   } else if (input.isEmpty) {
-    colour = Random().nextInt(2);
+    colour = Colour(Random().nextInt(2));
   } else {
     printRed('Invalid colour');
   }
@@ -225,7 +225,7 @@ void selectUseEngine() {
 }
 
 Variant? variant;
-int? colour;
+Colour? colour;
 late bool useEngine;
 Engine? engine;
 late Game game;

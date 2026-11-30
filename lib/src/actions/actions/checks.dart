@@ -83,7 +83,7 @@ class ActionCheckPieceCount extends Action {
   final int count;
   final bool draw;
   final bool drawsInvalidate;
-  final int? player;
+  final Colour? player;
 
   ActionCheckPieceCount({
     required this.pieceType,
@@ -132,7 +132,7 @@ class CheckPieceCountAdapter extends BishopTypeAdapter<ActionCheckPieceCount> {
         count: params['count'] ?? 1,
         draw: params['draw'] ?? false,
         drawsInvalidate: params['drawsInvalidate'] ?? true,
-        player: params['player'],
+        player: params['player'] != null ? Colour(params['player']) : null,
         event: ActionEvent.import(params['event']),
       );
 
@@ -148,7 +148,7 @@ class CheckPieceCountAdapter extends BishopTypeAdapter<ActionCheckPieceCount> {
       if (e.count != 1) 'count': e.count,
       if (e.draw) 'draw': e.draw,
       if (!e.drawsInvalidate) 'drawsInvalidate': e.drawsInvalidate,
-      if (e.player != null) 'player': e.player,
+      if (e.player != null) 'player': e.player!.value,
       if (e.event != ActionEvent.afterMove) 'event': e.event.export(),
     };
   }

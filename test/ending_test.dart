@@ -111,4 +111,120 @@ void main() {
     expect(g.result, isA<WonGamePoints>());
     expect(g.winner, Bishop.white);
   });
+  group('Colour & Ending Helpers', () {
+    test('GameEndings.winner returns Colour? and WonGame uses Colour', () {
+      final ongoing = Game();
+      final Colour? ongoingWinner = ongoing.winner;
+      expect(ongoingWinner, isNull);
+
+      final draw = Game(fen: 'k7/8/8/1Q6/8/4K3/8/8 w - - 0 1');
+      draw.makeMoveString('b5b6');
+      final Colour? drawWinner = draw.winner;
+      expect(drawWinner, isNull);
+
+      final win = Game(fen: 'k7/2K5/8/8/8/8/8/1R6 w - - 0 1');
+      win.makeMoveString('b1a1');
+      final Colour? whiteWinner = win.winner;
+      expect(whiteWinner, Colour.white);
+      expect(whiteWinner, isNot(Colour.black));
+
+      const res = WonGameCheckmate(winner: .black);
+      final Colour blackWinner = res.winner;
+      expect(blackWinner, Colour.black);
+      expect(res.scoreString, '0-1');
+    });
+
+    test(
+      'GameEndings.wonBy and lostBy accept Colour and respect soft results',
+      () {
+        final ongoing = Game();
+        expect(ongoing.wonBy(.white), isFalse);
+        expect(ongoing.wonBy(.black), isFalse);
+        expect(ongoing.lostBy(.white), isFalse);
+        expect(ongoing.lostBy(.black), isFalse);
+
+        final koth = Game(
+          variant: Variant.kingOfTheHill(),
+          fen: '8/8/3k4/8/8/4K3/8/8 b - - 0 1',
+        );
+        koth.makeMoveString('d6d5');
+        expect(koth.wonBy(.black), isTrue);
+        expect(koth.wonBy(.white), isFalse);
+        expect(koth.lostBy(.white), isTrue);
+        expect(koth.lostBy(.black), isFalse);
+        expect(koth.wonBy(.black, ignoreSoftResults: true), isTrue);
+        expect(koth.lostBy(.white, ignoreSoftResults: true), isTrue);
+
+        final domination = Game(
+          variant: MiscVariants.domination(scoreLimit: 15),
+        );
+        const moves =
+            'c3 Nc6 Nh3 g6 e4 Ne5 Nf4 e6 h3 c6 g4 Nc4 Qc2 Ba3 Ne2 Ne3 d4';
+        domination.makeMultipleMoves(moves.split(' '), san: true);
+        domination.makeRandomMove();
+        expect(domination.wonBy(.white), isTrue);
+        expect(domination.wonBy(.black), isFalse);
+        expect(domination.lostBy(.black), isTrue);
+        expect(domination.lostBy(.white), isFalse);
+        expect(domination.wonBy(.white, ignoreSoftResults: true), isFalse);
+        expect(domination.lostBy(.black, ignoreSoftResults: true), isFalse);
+
+        final draw = Game(
+          variant: Variant.atomic(allowExplosionDraw: true),
+          fen: '8/8/5k2/3KR3/8/8/8/4r3 b - - 0 1',
+        );
+        draw.makeMoveString('e1e5');
+        expect(draw.winner, isNull);
+        expect(draw.wonBy(.white), isFalse);
+        expect(draw.wonBy(.black), isFalse);
+        expect(draw.lostBy(.white), isFalse);
+        expect(draw.lostBy(.black), isFalse);
+      },
+    );
+
+    test('DrawnGameEnteredRegion and DrawnGameExitedRegion use Colour', () {
+      const entered = DrawnGameEnteredRegion(player: .white, square: 0);
+      final Colour enteredPlayer = entered.player;
+      expect(enteredPlayer, Colour.white);
+      expect(entered.readable, 'Drawn by White entering region');
+
+      const exited = DrawnGameExitedRegion(player: .black, square: 7);
+      final Colour exitedPlayer = exited.player;
+      expect(exitedPlayer, Colour.black);
+      expect(exited.readable, 'Drawn by Black exiting region');
+
+      final exitDrawVariant = Variant.standard().copyWith(
+        actions: [
+          ActionExitRegionEnding(
+            region: const RectRegion(
+              startRank: Bishop.rank1,
+              endRank: Bishop.rank1,
+            ),
+            endType: EndType.draw,
+          ),
+        ],
+      );
+      final g = Game(
+        variant: exitDrawVariant,
+        fen: '4k3/8/8/8/8/8/8/R3K3 w - - 0 1',
+      );
+      g.makeMoveString('a1a2');
+      expect(g.result, isA<DrawnGameExitedRegion>());
+      final exitedResult = g.result as DrawnGameExitedRegion;
+      final Colour player = exitedResult.player;
+      expect(player, Colour.white);
+      expect(g.drawn, isTrue);
+      expect(g.winner, isNull);
+    });
+
+    test('GameEndConditionSet.operator [] accepts Colour', () {
+      const whiteCond = GameEndConditions(stalemate: EndType.lose);
+      const blackCond = GameEndConditions(checkLimit: 3);
+      const set = GameEndConditionSet(whiteCond, blackCond);
+
+      expect(set[.white], whiteCond);
+      expect(set[.black], blackCond);
+      expect(() => set[.neutralHostile], throwsRangeError);
+    });
+  });
 }

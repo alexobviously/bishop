@@ -176,7 +176,7 @@ ParseFenResult parseFen({
     for (int i = 0; i < castlingStrMod.length; i++) {
       String char = castlingStrMod[i];
       String lower = char.toLowerCase();
-      int colour = lower == char ? Bishop.black : Bishop.white;
+      Colour colour = lower == char ? .black : .white;
       int cFile = fileFromSymbol(lower);
       if (cFile < 0 || cFile >= size.h) continue;
 

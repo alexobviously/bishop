@@ -76,10 +76,10 @@ class const BishopState({
   bool get invalidMove => result is InvalidMoveResult;
 
   /// The total number of pieces currently in play belonging to [player].
-  int pieceCount(int player) {
+  int pieceCount(Colour player) {
     // super ugly but efficient
     int count = 0;
-    for (int i = player; i < pieces.length; i += 2) {
+    for (int i = player.value; i < pieces.length; i += 2) {
       count += pieces[i];
     }
     return count;
