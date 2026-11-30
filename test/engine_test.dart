@@ -136,4 +136,419 @@ void main() {
       expect(mateGame.toAlgebraic(result.move!), 'f3f7');
     });
   });
+
+  group('Game.evaluate parity', () {
+    int referenceEvaluate(Game game, Colour player) {
+      int eval = 0;
+      for (int i = 0; i < game.size.numIndices; i++) {
+        if (!game.size.onBoard(i)) continue;
+        final square = game.board[i];
+        if (square.isNotEmpty) {
+          final colour = square.colour;
+          final type = square.kind;
+          final value = game.variant.pieces[type.value].value;
+          if (colour == player) {
+            eval += value;
+          } else {
+            eval -= value;
+          }
+        }
+      }
+      if (game.variant.handsEnabled) {
+        eval += game.state.hands![player].fold<int>(
+          0,
+          (p, e) =>
+              p + game.variant.pieces[e.value].value + Bishop.handBonusValue,
+        );
+        eval -= game.state.hands![player.opponent].fold<int>(
+          0,
+          (p, e) =>
+              p + game.variant.pieces[e.value].value + Bishop.handBonusValue,
+        );
+      }
+      return eval;
+    }
+
+    void expectEvalParity(Game g, {String? reason}) {
+      expect(
+        g.evaluate(Bishop.white),
+        equals(referenceEvaluate(g, Bishop.white)),
+        reason: reason != null ? '$reason (white)' : null,
+      );
+      expect(
+        g.evaluate(Bishop.black),
+        equals(referenceEvaluate(g, Bishop.black)),
+        reason: reason != null ? '$reason (black)' : null,
+      );
+    }
+
+    test('Standard chess positions, en passant, and promotions', () {
+      for (final fen in [
+        'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
+        'r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1',
+        '8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1',
+      ]) {
+        final g = Game(fen: fen);
+        expectEvalParity(g, reason: fen);
+      }
+
+      // En passant capture
+      final epGame = Game(
+        fen: 'rnbqkbnr/pp1pppp1/7p/2pP4/8/8/PPP1PPPP/RNBQKBNR w KQkq c6 0 3',
+      );
+      expectEvalParity(epGame, reason: 'before ep');
+      expect(epGame.makeMoveString('d5c6'), isTrue);
+      expectEvalParity(epGame, reason: 'after ep');
+      epGame.undo();
+      expectEvalParity(epGame, reason: 'after ep undo');
+
+      // Pawn promotions and undo
+      final promoGame = Game(fen: '8/4P3/8/8/8/8/k7/4K3 w - - 0 1');
+      expectEvalParity(promoGame, reason: 'before promo');
+      expect(promoGame.makeMoveString('e7e8q'), isTrue);
+      expectEvalParity(promoGame, reason: 'after Q promo');
+      promoGame.undo();
+      expectEvalParity(promoGame, reason: 'after promo undo');
+      expect(promoGame.makeMoveString('e7e8n'), isTrue);
+      expectEvalParity(promoGame, reason: 'after N promo');
+    });
+
+    test('Crazyhouse hands, drops, and promoted captures', () {
+      final zhFenGame = Game(
+        variant: Variant.crazyhouse(),
+        fen: 'r2qk2n/2p5/2b1ppb1/pp1pP1Bn/7p/5P2/PPPP2PP/RNB2RK1[RNqp] w q - 0 31',
+      );
+      expectEvalParity(zhFenGame, reason: 'crazyhouse midgame with hands');
+
+      final zhGame = Game(variant: Variant.crazyhouse());
+      expect(
+        zhGame.makeMultipleMoves([
+          'e2e4',
+          'd7d5',
+          'e4d5',
+          'd8d5',
+          'b1c3',
+          'd5d8',
+        ]),
+        equals(6),
+      );
+      expectEvalParity(zhGame, reason: 'crazyhouse after capture into hand');
+      expect(zhGame.makeMoveString('p@e5'), isTrue);
+      expectEvalParity(zhGame, reason: 'crazyhouse after drop');
+      zhGame.undo();
+      expectEvalParity(zhGame, reason: 'crazyhouse after drop undo');
+
+      // Promoted pawn capture into hand
+      final promoCapGame = Game(
+        variant: Variant.crazyhouse(),
+        fen: '4k2r/6P1/5b2/8/8/8/8/4K3 w k - 0 1',
+      );
+      expect(promoCapGame.makeMultipleMoves(['g7h8q', 'f6h8']), equals(2));
+      expectEvalParity(promoCapGame, reason: 'crazyhouse promoted capture');
+    });
+
+    test('Seirawan flex gates and Musketeer fixed gates', () {
+      final seirawan = Game(variant: CommonVariants.seirawan());
+      expectEvalParity(seirawan, reason: 'seirawan start with full gates');
+      expect(seirawan.makeMoveString('b1a3/h'), isTrue);
+      expectEvalParity(seirawan, reason: 'seirawan after gating h');
+      seirawan.undo();
+      expectEvalParity(seirawan, reason: 'seirawan after gating undo');
+
+      final seirawanCastle = Game(
+        variant: CommonVariants.seirawan(),
+        fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQK2R[HEhe] w KQkqABCDEFGHabcdefgh - 0 1',
+      );
+      expectEvalParity(seirawanCastle, reason: 'seirawan before castle gate');
+      expect(seirawanCastle.makeMoveString('e1g1/ee1'), isTrue);
+      expectEvalParity(seirawanCastle, reason: 'seirawan after castle gate');
+
+      final musketeer = Game(
+        variant: Musketeer.variant(),
+        fen: '1a6/rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR/1A6 w KQkq - 0 1',
+      );
+      expectEvalParity(musketeer, reason: 'musketeer before fixed gate');
+      expect(musketeer.makeMoveString('b1c3'), isTrue);
+      expectEvalParity(musketeer, reason: 'musketeer after fixed gate');
+    });
+
+    test(
+      'Atomic explosions, neutral pieces, custom values, antichess, Capablanca',
+      () {
+        final atomic = Game(
+          variant: Variant.atomic(),
+          fen: '4k3/8/1nn5/2pp4/4P3/8/8/4K3 w - - 0 1',
+        );
+        expectEvalParity(atomic, reason: 'atomic before explosion');
+        expect(atomic.makeMoveString('e4d5'), isTrue);
+        expectEvalParity(atomic, reason: 'atomic after explosion');
+        atomic.undo();
+        expectEvalParity(atomic, reason: 'atomic after undo');
+
+        final neutralVariant = Variant.standard().withPiece(
+          '*',
+          PieceType.fromBetza('W', value: 150),
+        );
+        final neutralGame = Game(
+          variant: neutralVariant,
+          fen: '4k3/8/8/3*4/8/8/8/4K3 w - - 0 1',
+        );
+        expectEvalParity(neutralGame, reason: 'non-zero neutral piece');
+        expect(neutralGame.evaluate(Bishop.white), equals(-150));
+        expect(neutralGame.evaluate(Bishop.black), equals(-150));
+
+        final andernach = Game(variant: MiscVariants.andernach());
+        expect(
+          andernach.makeMultipleMoves(['e2e4', 'd7d5', 'e4d5']),
+          equals(3),
+        );
+        expectEvalParity(andernach, reason: 'andernach after ownership flip');
+
+        final customValues = Game(
+          variant: Variant.standard().copyWith(
+            pieceValues: {'P': 250, 'N': 350},
+          ),
+          fen: 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1',
+        );
+        expectEvalParity(customValues, reason: 'custom pieceValues');
+
+        final antichess = Game(
+          variant: CommonVariants.antichess(),
+          fen: 'rnbqkbnr/ppp1pppp/8/3p4/4P3/8/PPPP1PPP/RNBQKBNR w - - 0 2',
+        );
+        expectEvalParity(antichess, reason: 'antichess inverted values');
+        expect(antichess.makeMoveString('e4d5'), isTrue);
+        expectEvalParity(antichess, reason: 'antichess after capture');
+
+        final capaStart = Game(variant: Variant.capablanca());
+        expectEvalParity(capaStart, reason: 'capablanca start');
+        final capaMid = Game(
+          variant: Variant.capablanca(),
+          fen: 'r1abqkbcnr/pppppppppp/2n7/10/4P5/2N7/PPPP1PPPPP/R1ABQKBCNR w KQkq - 0 2',
+        );
+        expectEvalParity(capaMid, reason: 'capablanca midgame');
+      },
+    );
+  });
+
+  group('GameEndings & Engine search correctness', () {
+    test('hasLegalMoves and result handle checkmate, stalemate, and 50-move precedence', () {
+      final mateGame = Game(fen: 'k7/2K5/8/8/8/8/8/1R6 w - - 0 1');
+      expect(mateGame.hasLegalMoves, isTrue);
+      expect(mateGame.makeMoveString('b1a1'), isTrue);
+      expect(mateGame.hasLegalMoves, isFalse);
+      expect(mateGame.checkmate, isTrue);
+      expect(mateGame.stalemate, isFalse);
+      expect(mateGame.result, isA<WonGameCheckmate>());
+      expect(
+        (mateGame.result as WonGameCheckmate).winner,
+        equals(Bishop.white),
+      );
+
+      // Checkmate takes precedence over 50-move rule
+      final mateAt100 = Game(fen: 'k7/2K5/8/8/8/8/8/1R6 w - - 100 60');
+      expect(mateAt100.makeMoveString('b1a1'), isTrue);
+      expect(mateAt100.result, isA<WonGameCheckmate>());
+
+      // Stalemate draw
+      final staleDraw = Game(fen: 'k7/8/8/1Q6/8/4K3/8/8 w - - 0 1');
+      expect(staleDraw.makeMoveString('b5b6'), isTrue);
+      expect(staleDraw.hasLegalMoves, isFalse);
+      expect(staleDraw.checkmate, isFalse);
+      expect(staleDraw.stalemate, isTrue);
+      expect(staleDraw.result, isA<DrawnGameStalemate>());
+
+      // Stalemate win & stalemate lose variants
+      final staleWinVariant = Variant.standard().copyWith(
+        gameEndConditions: GameEndConditionSet.symmetric(
+          const GameEndConditions(stalemate: EndType.win),
+        ),
+      );
+      final staleWinGame = Game(
+        variant: staleWinVariant,
+        fen: 'k7/8/1Q6/8/8/4K3/8/8 b - - 0 1',
+      );
+      expect(staleWinGame.hasLegalMoves, isFalse);
+      expect(staleWinGame.result, isA<WonGameStalemate>());
+      expect(
+        (staleWinGame.result as WonGameStalemate).winner,
+        equals(Bishop.black),
+      );
+
+      final staleLoseVariant = Variant.standard().copyWith(
+        gameEndConditions: GameEndConditionSet.symmetric(
+          const GameEndConditions(stalemate: EndType.lose),
+        ),
+      );
+      final staleLoseGame = Game(
+        variant: staleLoseVariant,
+        fen: 'k7/8/1Q6/8/8/4K3/8/8 b - - 0 1',
+      );
+      expect(staleLoseGame.result, isA<WonGameStalemate>());
+      expect(
+        (staleLoseGame.result as WonGameStalemate).winner,
+        equals(Bishop.white),
+      );
+    });
+
+    test(
+      'hasLegalMoves and result handle check limit, elimination, forced capture, and draws',
+      () {
+        // Three-check check limit
+        final threeCheck = Game(
+          variant: CommonVariants.threeCheck(),
+          fen: '4k3/8/8/8/8/8/8/3R3K w - - 0 1',
+        );
+        expect(
+          threeCheck.makeMultipleMoves([
+            'd1d8',
+            'e8f7',
+            'd8f8',
+            'f7g6',
+            'f8g8',
+          ]),
+          equals(5),
+        );
+        expect(threeCheck.checkLimitMet, isTrue);
+        expect(threeCheck.result, isA<WonGameCheckLimit>());
+        expect(
+          (threeCheck.result as WonGameCheckLimit).winner,
+          equals(Bishop.white),
+        );
+
+        // Elimination (Antichess: losing all pieces wins!)
+        final elimGame = Game(
+          variant: CommonVariants.antichess(),
+          fen: '8/8/8/8/4p3/3P4/8/8 w - - 0 1',
+        );
+        expect(elimGame.hasLegalMoves, isTrue);
+        expect(elimGame.makeMoveString('d3e4'), isTrue);
+        expect(elimGame.eliminated, isTrue);
+        expect(elimGame.result, isA<WonGameElimination>());
+        expect(
+          (elimGame.result as WonGameElimination).winner,
+          equals(Bishop.black),
+        );
+
+        // Forced capture in Antichess
+        final forcedCap = Game(
+          variant: CommonVariants.antichess(),
+          fen: 'rnbqkbnr/ppp1pppp/8/3p4/4P3/8/PPPP1PPP/RNBQKBNR w - - 0 2',
+        );
+        expect(forcedCap.hasLegalMoves, isTrue);
+        expect(forcedCap.generateLegalMoves().length, equals(1));
+
+        // Insufficient material draw
+        final insuff = Game(fen: '4k3/8/8/8/8/8/8/4K3 w - - 0 1');
+        expect(insuff.hasLegalMoves, isTrue);
+        expect(insuff.insufficientMaterial, isTrue);
+        expect(insuff.result, isA<DrawnGameInsufficientMaterial>());
+
+        // Repetition draw
+        final repGame = Game();
+        expect(
+          repGame.makeMultipleMoves([
+            'g1f3',
+            'g8f6',
+            'f3g1',
+            'f6g8',
+            'g1f3',
+            'g8f6',
+            'f3g1',
+            'f6g8',
+          ]),
+          equals(8),
+        );
+        expect(repGame.repetition, isTrue);
+        expect(repGame.result, isA<DrawnGameRepetition>());
+      },
+    );
+
+    test('Engine.search finds forced mate in 2', () async {
+      final mateIn2 = Game(
+        fen: '2r3k1/5ppp/8/1Q6/8/8/8/4R1K1 w - - 0 1',
+      );
+      final eng = Engine(game: mateIn2);
+      final res = await eng.search(maxDepth: 4);
+
+      expect(res.hasMove, isTrue);
+      expect(mateIn2.toAlgebraic(res.move!), equals('e1e8'));
+      expect(res.eval, equals(Bishop.mateUpper));
+    });
+
+    test(
+      'Engine.search respects stalemate win vs lose end conditions',
+      () async {
+        const fen = '7k/7P/5K2/8/8/8/8/8 w - - 0 1';
+
+        // Stalemating Black wins for White when stalemate: EndType.lose
+        final loseStaleVariant = Variant.standard().copyWith(
+          gameEndConditions: GameEndConditionSet.symmetric(
+            const GameEndConditions(stalemate: EndType.lose),
+          ),
+        );
+        final loseStaleGame = Game(variant: loseStaleVariant, fen: fen);
+        final loseEng = Engine(game: loseStaleGame);
+        final loseRes = await loseEng.search(maxDepth: 2);
+        expect(loseRes.hasMove, isTrue);
+        expect(loseRes.eval, equals(Bishop.mateUpper));
+        loseStaleGame.makeMove(loseRes.move!);
+        expect(loseStaleGame.stalemate, isTrue);
+
+        // Stalemating Black loses for White when stalemate: EndType.win
+        final winStaleVariant = Variant.standard().copyWith(
+          gameEndConditions: GameEndConditionSet.symmetric(
+            const GameEndConditions(stalemate: EndType.win),
+          ),
+        );
+        final winStaleGame = Game(variant: winStaleVariant, fen: fen);
+        final winEng = Engine(game: winStaleGame);
+        final winRes = await winEng.search(maxDepth: 2);
+        expect(winRes.hasMove, isTrue);
+        expect(winRes.eval, greaterThan(-Bishop.mateUpper));
+        winStaleGame.makeMove(winRes.move!);
+        expect(winStaleGame.stalemate, isFalse);
+      },
+    );
+
+    test('Engine.search recognizes repetition draw in search', () async {
+      // Black is down a Rook (-500) and can force a 3-fold repetition with d8e8
+      final repSearchGame = Game(fen: '4k3/8/8/8/8/8/3R4/4K3 w - - 0 1');
+      expect(
+        repSearchGame.makeMultipleMoves([
+          'd2e2',
+          'e8d8',
+          'e2d2',
+          'd8e8',
+          'd2e2',
+          'e8d8',
+          'e2d2',
+        ]),
+        equals(7),
+      );
+      final eng = Engine(game: repSearchGame);
+      final res = await eng.search(maxDepth: 2);
+      expect(res.hasMove, isTrue);
+      expect(repSearchGame.toAlgebraic(res.move!), equals('d8e8'));
+      expect(res.eval, equals(0));
+    });
+
+    test('Engine.search returns legal moves across variants', () async {
+      for (final g in [
+        Game(variant: Variant.crazyhouse()),
+        Game(variant: CommonVariants.seirawan()),
+        Game(variant: Variant.capablanca()),
+      ]) {
+        final eng = Engine(game: g);
+        final res = await eng.search(maxDepth: 2);
+        expect(res.hasMove, isTrue, reason: g.variant.name);
+        expect(
+          g.generateLegalMoves().map(g.toAlgebraic),
+          contains(g.toAlgebraic(res.move!)),
+          reason: g.variant.name,
+        );
+        expect(g.makeMove(res.move!), isTrue, reason: g.variant.name);
+      }
+    });
+  });
 }

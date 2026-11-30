@@ -6,7 +6,7 @@ extension GameEndings on Game {
       state.meta?.inCheck[state.turn] ?? kingAttacked(state.turn);
 
   /// Is this checkmate?
-  bool get checkmate => inCheck && generateLegalMoves().isEmpty;
+  bool get checkmate => inCheck && !hasLegalMoves;
 
   bool get checkLimitMet =>
       variant.gameEndConditions[state.turn.opponent].checkLimit != null &&
@@ -18,7 +18,11 @@ extension GameEndings on Game {
   /// The result of the game. If null, the game has not ended yet.
   GameResult? get result {
     if (state.result != null) return state.result;
-    if (checkmate) return WonGameCheckmate(winner: state.turn.opponent);
+    final isInCheck = inCheck;
+    late final noLegalMoves = !hasLegalMoves;
+    if (isInCheck && noLegalMoves) {
+      return WonGameCheckmate(winner: state.turn.opponent);
+    }
     if (checkLimitMet) {
       return WonGameCheckLimit(
         winner: state.turn.opponent,
@@ -35,7 +39,7 @@ extension GameEndings on Game {
       }
     }
     final stalemateCond = variant.gameEndConditions[state.turn].stalemate;
-    if (stalemateCond.isNotNone && stalemate) {
+    if (stalemateCond.isNotNone && !isInCheck && noLegalMoves) {
       return stalemateCond.isDraw
           ? const DrawnGameStalemate()
           : WonGameStalemate(
@@ -63,7 +67,7 @@ extension GameEndings on Game {
   );
 
   /// Is this stalemate?
-  bool get stalemate => !inCheck && generateLegalMoves().isEmpty;
+  bool get stalemate => !inCheck && !hasLegalMoves;
 
   /// Check if there is currently sufficient material on the board for one player
   /// to mate the other.

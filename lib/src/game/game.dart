@@ -93,6 +93,10 @@ class Game {
   List<Move> generateLegalMoves() =>
       generatePlayerMoves(state.turn, MoveGenParams.normal);
 
+  /// Returns true if the current player has at least one legal move.
+  bool get hasLegalMoves =>
+      generatePlayerMoves(state.turn, MoveGenParams.normalOnlyOne).isNotEmpty;
+
   /// Generates all possible moves that could be played by the other player next turn,
   /// not respecting blocking pieces or checks.
   List<Move> generatePremoves() =>
@@ -526,6 +530,9 @@ class Game {
             lostBy(colour, ignoreSoftResults: true) ||
             kingAttacked(colour)) {
           remove.add(m);
+        } else if (options.onlyOne) {
+          undo();
+          return [m];
         }
         undo();
       }
