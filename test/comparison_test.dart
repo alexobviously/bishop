@@ -29,6 +29,12 @@ void main() {
       pos2: Positions.standardDefault,
       moves: ['e2e4', 'd7d5', 'd1g4', 'd5e4', 'g4d7'],
     ),
+    CompareTest(
+      variant: Variant.atomic(),
+      pos1: '4k3/8/1n6/2p5/8/8/8/4K3 b - - 0 1',
+      pos2: '4k3/8/1nn5/2pp4/4P3/8/8/4K3 w - - 0 1',
+      moves: ['e4d5'],
+    ),
   ];
   group('Zobrist Hashing', () {
     for (CompareTest t in tests) {
