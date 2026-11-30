@@ -207,9 +207,9 @@ class Game {
 
     void generateTeleportMoves(TeleportMoveDefinition md) {
       for (int to = 0; to < size.numIndices; to++) {
-        if (!size.onBoard(square)) {
+        if (!size.onBoard(to)) {
           to += size.h;
-          if (!size.onBoard(square)) break;
+          if (!size.onBoard(to)) break;
         }
         if (to == square) continue;
         // todo: md.firstMove, when better first move logic is built
