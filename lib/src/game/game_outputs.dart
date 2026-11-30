@@ -211,7 +211,7 @@ extension GameOutputs on Game {
   }) {
     metadata ??= {};
     List<String> moves = moveHistorySan;
-    int firstMove = state.fullMoves - (moves.length ~/ 2);
+    int firstMove = history.first.fullMoves;
     final firstTurn = history.first.turn;
     Colour turn = firstTurn;
     String pgn = '';
@@ -239,7 +239,7 @@ extension GameOutputs on Game {
           .join('\n');
       pgn = '$meta\n\n$pgn';
     }
-    if (gameOver) {
+    if (includeResult && gameOver) {
       String comment = '{${result!.readable}} ${result!.scoreString}';
       pgn = '$pgn $comment';
     }

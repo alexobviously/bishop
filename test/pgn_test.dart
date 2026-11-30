@@ -70,4 +70,260 @@ Nxe5 Bxe5 16.Qe2 Rxd1 17.Rxd1 Rd8 18.Rxd8+ Qxd8 19.Qd1 Qxd1+ 20.Nxd1 Bxb2 21.Nxb
       expect(game.moveHistory.length, equals(20));
     });
   });
+
+  group('PGN Output', () {
+    test('respects includeResult on 1-0, 0-1, 1/2-1/2, and ongoing games', () {
+      // 1-0: Scholar's mate
+      final whiteWins = Game(variant: Variant.standard());
+      whiteWins.makeMultipleMoves([
+        'e4',
+        'e5',
+        'Qh5',
+        'Nc6',
+        'Bc4',
+        'Nf6',
+        'Qxf7#',
+      ], san: true);
+      expect(whiteWins.won, isTrue);
+      expect(whiteWins.winner, equals(Bishop.white));
+      expect(
+        whiteWins.pgn(),
+        equals(
+          '1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7#  {White won by checkmate} 1-0',
+        ),
+      );
+      expect(
+        whiteWins.pgn(includeResult: true),
+        equals(
+          '1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7#  {White won by checkmate} 1-0',
+        ),
+      );
+      expect(
+        whiteWins.pgn(includeResult: false),
+        equals('1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7# '),
+      );
+      final whiteWinsRoundTrip = Game.fromPgn(whiteWins.pgn());
+      expect(
+        whiteWinsRoundTrip.moveHistorySan,
+        equals(whiteWins.moveHistorySan),
+      );
+      expect(whiteWinsRoundTrip.fen, equals(whiteWins.fen));
+      expect(whiteWinsRoundTrip.winner, equals(Bishop.white));
+
+      // 0-1: Fool's mate
+      final blackWins = Game(variant: Variant.standard());
+      blackWins.makeMultipleMoves(['f3', 'e5', 'g4', 'Qh4#'], san: true);
+      expect(blackWins.won, isTrue);
+      expect(blackWins.winner, equals(Bishop.black));
+      expect(
+        blackWins.pgn(),
+        equals('1. f3 e5 2. g4 Qh4#  {Black won by checkmate} 0-1'),
+      );
+      expect(
+        blackWins.pgn(includeResult: false),
+        equals('1. f3 e5 2. g4 Qh4# '),
+      );
+      final blackWinsRoundTrip = Game.fromPgn(blackWins.pgn());
+      expect(
+        blackWinsRoundTrip.moveHistorySan,
+        equals(blackWins.moveHistorySan),
+      );
+      expect(blackWinsRoundTrip.fen, equals(blackWins.fen));
+      expect(blackWinsRoundTrip.winner, equals(Bishop.black));
+
+      // 1/2-1/2: Threefold repetition
+      final drawn = Game(variant: Variant.standard());
+      drawn.makeMultipleMoves([
+        'Nf3',
+        'Nf6',
+        'Ng1',
+        'Ng8',
+        'Nf3',
+        'Nf6',
+        'Ng1',
+        'Ng8',
+      ], san: true);
+      expect(drawn.drawn, isTrue);
+      expect(
+        drawn.pgn(),
+        equals(
+          '1. Nf3 Nf6 2. Ng1 Ng8 3. Nf3 Nf6 4. Ng1 Ng8  {Drawn by repetition} 1/2-1/2',
+        ),
+      );
+      expect(
+        drawn.pgn(includeResult: false),
+        equals('1. Nf3 Nf6 2. Ng1 Ng8 3. Nf3 Nf6 4. Ng1 Ng8 '),
+      );
+      final drawnRoundTrip = Game.fromPgn(drawn.pgn());
+      expect(drawnRoundTrip.drawn, isTrue);
+      expect(drawnRoundTrip.result, isA<DrawnGameRepetition>());
+
+      // Ongoing game
+      final ongoing = Game(variant: Variant.standard());
+      ongoing.makeMultipleMoves(['e4', 'e5'], san: true);
+      expect(ongoing.gameOver, isFalse);
+      expect(ongoing.pgn(), equals('1. e4 e5 '));
+      expect(ongoing.pgn(includeResult: true), equals('1. e4 e5 '));
+      expect(ongoing.pgn(includeResult: false), equals('1. e4 e5 '));
+    });
+
+    test('computes firstMove for white-to-move FEN with custom fullMoves', () {
+      const fen = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 10';
+      final g = Game(variant: Variant.standard(), fen: fen);
+
+      expect(g.pgn(), equals(''));
+
+      g.makeMoveSan('e4');
+      expect(g.pgn(), equals('10. e4 '));
+
+      g.makeMoveSan('e5');
+      expect(g.pgn(), equals('10. e4 e5 '));
+
+      g.makeMoveSan('Nf3');
+      expect(g.pgn(), equals('10. e4 e5 11. Nf3 '));
+
+      final roundTrip = Game.fromPgn(g.pgn(metadata: {'FEN': fen}));
+      expect(roundTrip.fen, equals(g.fen));
+      expect(roundTrip.moveHistorySan, equals(g.moveHistorySan));
+    });
+
+    test(
+      'computes firstMove accurately for black-to-move FEN across 0..4 half-moves',
+      () {
+        const fen =
+            'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 5';
+        final g = Game(variant: Variant.standard(), fen: fen);
+
+        expect(g.pgn(), equals(''));
+
+        g.makeMoveSan('c5');
+        expect(g.pgn(), equals('5... c5 '));
+
+        g.makeMoveSan('Nf3');
+        expect(g.pgn(), equals('5... c5 6. Nf3 '));
+
+        g.makeMoveSan('d6');
+        expect(g.pgn(), equals('5... c5 6. Nf3 d6 '));
+
+        g.makeMoveSan('d4');
+        expect(g.pgn(), equals('5... c5 6. Nf3 d6 7. d4 '));
+
+        final pgnWithFen = g.pgn(metadata: {'FEN': fen});
+        final parsed = parsePgn(pgnWithFen);
+        expect(parsed.moves, equals(['c5', 'Nf3', 'd6', 'd4']));
+
+        final roundTrip = parsed.buildGame();
+        expect(roundTrip.fen, equals(g.fen));
+        expect(roundTrip.pgn(metadata: {'FEN': fen}), equals(pgnWithFen));
+
+        // Also check black-to-move starting at fullMoves = 1 with 1 half-move
+        const fenMove1 =
+            'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1';
+        final g1 = Game(variant: Variant.standard(), fen: fenMove1);
+        g1.makeMoveSan('c5');
+        expect(g1.pgn(), equals('1... c5 '));
+      },
+    );
+
+    test(
+      'handles empty move history across gameOver, includeResult, and metadata',
+      () {
+        final ongoing = Game(variant: Variant.standard());
+        expect(ongoing.moveHistory, isEmpty);
+        expect(ongoing.gameOver, isFalse);
+        expect(ongoing.pgn(includeResult: true), equals(''));
+        expect(ongoing.pgn(includeResult: false), equals(''));
+        expect(
+          ongoing.pgn(metadata: {'Event': 'Test'}, includeResult: true),
+          equals('[Event "Test"]\n\n'),
+        );
+        expect(
+          ongoing.pgn(metadata: {'Event': 'Test'}, includeResult: false),
+          equals('[Event "Test"]\n\n'),
+        );
+
+        const terminalFen = 'k7/1Q6/2K5/8/8/8/8/8 b - - 0 1';
+        final finished = Game(variant: Variant.standard(), fen: terminalFen);
+        expect(finished.moveHistory, isEmpty);
+        expect(finished.gameOver, isTrue);
+        expect(
+          finished.pgn(includeResult: true),
+          equals(' {White won by checkmate} 1-0'),
+        );
+        expect(finished.pgn(includeResult: false), equals(''));
+        expect(
+          finished.pgn(
+            metadata: {'FEN': terminalFen},
+            includeResult: true,
+          ),
+          equals(
+            '[FEN "$terminalFen"]\n\n {White won by checkmate} 1-0',
+          ),
+        );
+        expect(
+          finished.pgn(
+            metadata: {'FEN': terminalFen},
+            includeResult: false,
+          ),
+          equals('[FEN "$terminalFen"]\n\n'),
+        );
+
+        final parsedTerminal = parsePgn(
+          finished.pgn(metadata: {'FEN': terminalFen}),
+        );
+        expect(parsedTerminal.moves, isEmpty);
+        expect(parsedTerminal.comments[0], equals('White won by checkmate'));
+      },
+    );
+
+    test(
+      'preserves history.first.fullMoves with generateMeta = false and PassMove',
+      () {
+        const blackFen =
+            'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 5';
+        final gNoMeta = Game(variant: Variant.standard(), fen: blackFen);
+        for (final san in ['c5', 'Nf3', 'd6']) {
+          final m = gNoMeta.getMoveSan(san);
+          expect(m, isNotNull);
+          expect(gNoMeta.makeMove(m!, false), isTrue);
+        }
+        expect(gNoMeta.pgn(), equals('5... c5 6. Nf3 d6 '));
+
+        const whiteFen =
+            'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 5';
+        final gPassWhite = Game(variant: Variant.standard(), fen: whiteFen);
+        expect(gPassWhite.makeMoveSan('d3'), isTrue);
+        expect(gPassWhite.makeMove(const PassMove()), isTrue);
+        expect(gPassWhite.makeMoveSan('Nf3'), isTrue);
+        expect(gPassWhite.pgn(), equals('5. d3 pass 6. Nf3 '));
+
+        final gPassBlack = Game(variant: Variant.standard(), fen: blackFen);
+        expect(gPassBlack.makeMove(const PassMove()), isTrue);
+        expect(gPassBlack.makeMoveSan('Nf3'), isTrue);
+        expect(gPassBlack.pgn(), equals('5... pass 6. Nf3 '));
+      },
+    );
+
+    test('handles includeVariant for standard and non-standard variants', () {
+      final standard = Game(variant: Variant.standard());
+      standard.makeMoveSan('e4');
+      expect(standard.pgn(includeVariant: true), equals('1. e4 '));
+
+      final mini = Game(variant: Variant.mini());
+      mini.makeMoveSan('d3');
+      mini.makeMoveSan('d4');
+      expect(
+        mini.pgn(includeVariant: true),
+        equals('[Variant "Mini Chess"]\n\n1. d3 d4 '),
+      );
+      expect(mini.pgn(includeVariant: false), equals('1. d3 d4 '));
+      expect(
+        mini.pgn(
+          metadata: {'Variant': 'Custom'},
+          includeVariant: true,
+        ),
+        equals('[Variant "Custom"]\n\n1. d3 d4 '),
+      );
+    });
+  });
 }
