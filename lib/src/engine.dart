@@ -215,6 +215,33 @@ class Engine({
     );
   }
 
+  int? _cheapTerminalEval(Colour player) {
+    final stateResult = game.state.result;
+    if (stateResult != null) {
+      if (stateResult is DrawnGame) return 0;
+      if (stateResult is WonGame) {
+        return stateResult.winner == player
+            ? -Bishop.mateUpper
+            : Bishop.mateUpper;
+      }
+    }
+    if (game.checkLimitMet) {
+      return game.turn.opponent == player
+          ? -Bishop.mateUpper
+          : Bishop.mateUpper;
+    }
+    final elimCond = game.variant.gameEndConditions[game.turn].elimination;
+    if (elimCond.isNotNone && game.eliminated) {
+      if (elimCond.isDraw) return 0;
+      final winner = elimCond.isWin ? game.turn : game.turn.opponent;
+      return winner == player ? -Bishop.mateUpper : Bishop.mateUpper;
+    }
+    if (game.insufficientMaterial) return 0;
+    if (game.repetition) return 0;
+    if (game.halfMoveRule) return 0;
+    return null;
+  }
+
   int negamax(
     int depth,
     int alpha,
@@ -223,19 +250,8 @@ class Engine({
     int ply = 0,
     int debug = 0,
   ]) {
-    if (game.drawn) return 0;
-    final result = game.result;
-    if (result is WonGame) {
-      return result.winner == player ? -Bishop.mateUpper : Bishop.mateUpper;
-    }
-    List<Move> moves = game.generateLegalMoves();
-    if (moves.isEmpty) {
-      if (game.turn == player) {
-        return Bishop.mateUpper;
-      } else {
-        return -Bishop.mateUpper;
-      }
-    }
+    final terminalEval = _cheapTerminalEval(player);
+    if (terminalEval != null) return terminalEval;
 
     final hash = game.state.hash;
     final ttEntry = tt.get(hash);
@@ -251,6 +267,21 @@ class Engine({
     }
 
     if (depth == 0) return quiescence(alpha, beta, player);
+
+    List<Move> moves = game.generateLegalMoves();
+    if (moves.isEmpty) {
+      if (game.inCheck) {
+        return game.turn.opponent == player
+            ? -Bishop.mateUpper
+            : Bishop.mateUpper;
+      }
+      final stalemateCond = game.variant.gameEndConditions[game.turn].stalemate;
+      if (stalemateCond.isDraw) return 0;
+      if (stalemateCond.isWin) {
+        return game.turn == player ? -Bishop.mateUpper : Bishop.mateUpper;
+      }
+      return game.turn == player ? Bishop.mateUpper : -Bishop.mateUpper;
+    }
 
     // 2. Move Ordering using TT bestMove and Killer Moves
     final hashMove = ttEntry?.bestMove;
@@ -312,11 +343,8 @@ class Engine({
     Colour player, [
     int maxQDepth = 6,
   ]) {
-    if (game.drawn) return 0;
-    final result = game.result;
-    if (result is WonGame) {
-      return result.winner == player ? -Bishop.mateUpper : Bishop.mateUpper;
-    }
+    final terminalEval = _cheapTerminalEval(player);
+    if (terminalEval != null) return terminalEval;
 
     final inCheck = game.inCheck;
     int a = alpha;
@@ -337,7 +365,9 @@ class Engine({
 
     if (moves.isEmpty) {
       if (inCheck) {
-        return game.turn == player ? Bishop.mateUpper : -Bishop.mateUpper;
+        return game.turn.opponent == player
+            ? -Bishop.mateUpper
+            : Bishop.mateUpper;
       }
       return a;
     }

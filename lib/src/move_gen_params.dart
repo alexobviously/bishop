@@ -17,6 +17,13 @@ class const MoveGenParams({
     castling: true,
     legal: true,
   );
+  static const normalOnlyOne = MoveGenParams(
+    captures: true,
+    quiet: true,
+    castling: true,
+    legal: true,
+    onlyOne: true,
+  );
   static const onlyQuiet = MoveGenParams(
     captures: false,
     quiet: true,

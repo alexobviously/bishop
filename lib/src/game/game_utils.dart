@@ -18,29 +18,32 @@ extension GameUtils on Game {
   /// For example, if white has captured a rook from black with no compensation, this will return +500.
   int evaluate(Colour player) {
     int eval = 0;
-    for (int i = 0; i < size.numIndices; i++) {
-      if (!size.onBoard(i)) continue;
-      final square = board[i];
-      if (square.isNotEmpty) {
-        Colour colour = square.colour;
-        final type = square.kind;
-        int value = variant.pieces[type.value].value;
-        if (colour == player) {
-          eval += value;
-        } else {
-          eval -= value;
-        }
+    final pieces = state.pieces;
+    final pieceDefs = variant.pieces;
+    final opponent = player.opponent;
+    for (int i = 1; i < pieceDefs.length; i++) {
+      final base = i << 2;
+      final count =
+          pieces[base + player.value] -
+          pieces[base + opponent.value] -
+          pieces[base + Bishop.neutralHostile.value] -
+          pieces[base + Bishop.neutralPassive.value];
+      if (count != 0) {
+        eval += count * pieceDefs[i].value;
       }
     }
-    if (variant.handsEnabled) {
-      eval += state.hands![player].fold<int>(
-        0,
-        (p, e) => p + variant.pieces[e.value].value + Bishop.handBonusValue,
-      );
-      eval -= state.hands![player.opponent].fold<int>(
-        0,
-        (p, e) => p + variant.pieces[e.value].value + Bishop.handBonusValue,
-      );
+    if (variant.handsEnabled && state.hands != null) {
+      eval +=
+          (state.hands![player].length - state.hands![opponent].length) *
+          Bishop.handBonusValue;
+    }
+    if (variant.gating && state.gates != null) {
+      for (final p in state.gates![player]) {
+        eval -= pieceDefs[p.value].value;
+      }
+      for (final p in state.gates![opponent]) {
+        eval += pieceDefs[p.value].value;
+      }
     }
     return eval;
   }
