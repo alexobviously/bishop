@@ -147,7 +147,7 @@ class const PieceType({
   );
 
   PieceOptimisationData? get _optimisationData {
-    if (moves.firstWhereOrNull((e) => e is! StandardMoveDefinition) != null) {
+    if (moves.where((e) => e is! StandardMoveDefinition).firstOrNull != null) {
       return null;
     }
     final sMoves = moves.map<StandardMoveDefinition>(
@@ -374,7 +374,6 @@ class const PieceOptimisationData({
   required final bool hasDiagonal,
   required final bool hasOblique,
 }) {
-
   /// Determines whether this piece should be excluded from move generation.
   bool excludePiece(int from, int to, BoardSize size) {
     final dirType = size.directionTypeBetween(from, to);

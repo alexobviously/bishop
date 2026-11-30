@@ -13,6 +13,6 @@ enum ActionEvent {
   afterMove;
 
   factory import(String? name) =>
-      values.firstWhereOrNull((e) => e.name == name) ?? ActionEvent.afterMove;
+      values.where((e) => e.name == name).firstOrNull ?? ActionEvent.afterMove;
   String export() => name;
 }

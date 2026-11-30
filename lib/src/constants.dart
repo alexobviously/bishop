@@ -256,10 +256,10 @@ enum Variants {
   }
 
   static Variants? match(String name, {bool allowIncomplete = true}) {
-    final v = values.firstWhereOrNull((e) => e.matchName(name));
+    final v = values.where((e) => e.matchName(name)).firstOrNull;
     if (v != null || !allowIncomplete) return v;
-    return values.firstWhereOrNull((e) => e.matchNamePartial(name)) ??
-        values.firstWhereOrNull((e) => e.matchNamePartialInverse(name));
+    return values.where((e) => e.matchNamePartial(name)).firstOrNull ??
+        values.where((e) => e.matchNamePartialInverse(name)).firstOrNull;
   }
 
   /// Builds a `Variant` for use with `Game`.

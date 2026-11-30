@@ -10,7 +10,7 @@ class const UnionRegion(
 
   @override
   bool contains(int file, int rank) =>
-      regions.firstWhereOrNull((e) => e.contains(file, rank)) != null;
+      regions.where((e) => e.contains(file, rank)).firstOrNull != null;
 
   @override
   Set<int> squares(BoardSize size) =>

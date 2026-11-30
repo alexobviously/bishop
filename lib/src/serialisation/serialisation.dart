@@ -113,7 +113,7 @@ class BishopSerialisation {
       }
       throw BishopException('Invalid adapter ($input)');
     }
-    final adapter = adapters.firstWhereOrNull((e) => e.id == id);
+    final adapter = adapters.where((e) => e.id == id).firstOrNull;
     if (adapter == null) {
       if (strict) {
         throw BishopException('Adapter not found: $id');
@@ -154,9 +154,9 @@ class BishopSerialisation {
   }) {
     adapters = [...adapters, ...baseAdapters];
     try {
-      final adapter = adapters.firstWhereOrNull(
-        (e) => e.type == object.runtimeType,
-      );
+      final adapter = adapters
+          .where((e) => e.type == object.runtimeType)
+          .firstOrNull;
       if (adapter == null) {
         if (strict) {
           throw BishopException('Adapter not found: ${object.runtimeType}');
