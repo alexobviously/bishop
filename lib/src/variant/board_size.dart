@@ -131,28 +131,31 @@ class const BoardSize(
     return '$fileName$rank';
   }
 
+  static final RegExp _squareNameRegex = RegExp(r'^([A-Za-z])([1-9][0-9]*)$');
+
   /// Check whether a square name is valid for this board size.
   bool isValidSquareName(String name) {
-    try {
-      squareNumber(name);
-    } catch (e) {
-      return false;
-    }
+    final RegExpMatch? match = _squareNameRegex.firstMatch(name);
+    if (match == null) return false;
+    final int fileNum =
+        match.group(1)!.toLowerCase().codeUnitAt(0) - Bishop.asciiA;
+    if (fileNum < 0 || fileNum >= h) return false;
+    final int? rank = int.tryParse(match.group(2)!);
+    if (rank == null || rank < 1 || rank > v) return false;
     return true;
   }
 
   /// Returns the square id for a square with [name].
   int squareNumber(String name) {
     name = name.toLowerCase();
-    RegExp rx = RegExp(r'([A-Za-z])([0-9]+)');
-    RegExpMatch? match = rx.firstMatch(name);
+    final RegExpMatch? match = _squareNameRegex.firstMatch(name);
     assert(match != null, 'Invalid square name: $name');
     assert(match!.groupCount == 2, 'Invalid square name: $name');
-    String file = match!.group(1)!;
-    String rank = match.group(2)!;
-    int fileNum = file.codeUnits[0] - Bishop.asciiA;
-    int rankNum = v - int.parse(rank);
-    int square = rankNum * h * 2 + fileNum;
+    final String file = match!.group(1)!;
+    final String rank = match.group(2)!;
+    final int fileNum = file.codeUnits[0] - Bishop.asciiA;
+    final int rankNum = v - int.parse(rank);
+    final int square = rankNum * h * 2 + fileNum;
     return square;
   }
 
@@ -163,7 +166,7 @@ class const BoardSize(
   String toString() => 'BoardSize($h, $v)';
 
   @override
-  int get hashCode => h.hashCode << 8 + v.hashCode;
+  int get hashCode => Object.hash(h, v);
 
   @override
   bool operator ==(Object other) =>
