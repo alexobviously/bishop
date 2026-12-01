@@ -9,6 +9,11 @@ import 'package:bishop/bishop.dart';
 class Zobrist {
   final int seed;
   static const int meta = 0;
+
+  /// Number of auxiliary rows reserved at the end of `dimX` for non-square
+  /// state such as castling rights and side to move.
+  static const int numAux = 16;
+
   late List<List<int>> table;
   Map<int, int> hashes = {};
 
@@ -27,13 +32,17 @@ class Zobrist {
     return _dimY!;
   }
 
+  /// Row index in [table] for castling rights, placed in the reserved auxiliary
+  /// rows at the end of `dimX`.
   int get castling {
-    _castling ??= dimY + 1;
+    _castling ??= dimX - 2;
     return _castling!;
   }
 
+  /// Row index in [table] for side to move, placed in the reserved auxiliary
+  /// rows at the end of `dimX`.
   int get turn {
-    _turn ??= dimY + 2;
+    _turn ??= dimX - 1;
     return _turn!;
   }
 
@@ -43,14 +52,10 @@ class Zobrist {
 
   /// Builds a Zobrist lookup table given [variant] and [seed].
   static List<List<int>> buildTable(BuiltVariant variant, int seed) {
-    const int numAux =
-        16; // we need some extra entries for castling rights, ep, etc
     const int numParts = 4;
     Random r = Random(seed);
     int dimX = variant.boardSize.numIndices + numAux;
     int dimY = max(variant.pieces.length * 4, CastlingRights.mask.value + 1);
-    // castling = dimY + 1;
-    // turn = dimY + 2;
     List<List<int>> table = List<List<int>>.generate(
       dimX,
       (i) => List<int>.generate(dimY, (j) => 0),
