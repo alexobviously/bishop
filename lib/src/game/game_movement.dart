@@ -121,9 +121,9 @@ extension GameMovement on Game {
     int hash = newState.hash;
     int fromFile = size.file(move.from);
 
-    if (variant.gatingMode == GatingMode.flex) {
+    if (variant.gatingMode == .flex) {
       gates[turn].remove(move.dropPiece);
-    } else if (variant.gatingMode == GatingMode.fixed) {
+    } else if (variant.gatingMode == .fixed) {
       gates[turn][fromFile] = .none;
     }
 

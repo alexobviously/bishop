@@ -31,7 +31,7 @@ extension GameOutputs on Game {
     }
     if (move is GatingMove) {
       String alg = toAlgebraic(move.child);
-      if (variant.gatingMode == GatingMode.fixed) {
+      if (variant.gatingMode == .fixed) {
         return alg;
       }
       alg = '$alg/${variant.pieces[move.dropPiece.value].symbol.toLowerCase()}';
@@ -279,7 +279,7 @@ extension GameOutputs on Game {
     if (variant.handsEnabled) {
       fen = '$fen[$handString]';
     }
-    if (variant.gatingMode == GatingMode.flex) {
+    if (variant.gatingMode == .flex) {
       String whiteGate = state.gates![Bishop.white]
           .map((p) => variant.pieces[p.value].symbol.toUpperCase())
           .join('');
@@ -288,7 +288,7 @@ extension GameOutputs on Game {
           .join('');
       fen = '$fen[$whiteGate$blackGate]';
     }
-    if (variant.gatingMode == GatingMode.fixed) {
+    if (variant.gatingMode == .fixed) {
       String whiteGate = state.gates![Bishop.white]
           .map((p) => variant.pieces[p.value].symbol.toUpperCase())
           .join('');

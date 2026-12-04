@@ -11,7 +11,7 @@ const List<MoveFormatter> defaultMoveFormatters = [
 enum CheckType(final String symbol) {
   none(''),
   check('+'),
-  checkmate('#');
+  checkmate('#'),
 }
 
 typedef MoveFormatterFunction<T extends Move> = String Function(
@@ -82,7 +82,7 @@ String formatGatingMoveAlgebraic({
   bool simplifyFixedGating = true,
 }) {
   String alg = formatter(move.child, checkType);
-  if (variant.gatingMode == GatingMode.fixed && simplifyFixedGating) {
+  if (variant.gatingMode == .fixed && simplifyFixedGating) {
     return alg;
   }
   alg = '$alg/${variant.pieces[move.dropPiece.value].symbol.toLowerCase()}';

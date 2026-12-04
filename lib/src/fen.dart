@@ -61,16 +61,14 @@ ParseFenResult parseFen({
     }
     if (variant.handsEnabled) {
       hands = temp;
-    } else if (variant.gatingMode == GatingMode.flex) {
+    } else if (variant.gatingMode == .flex) {
       gates = temp;
     }
   }
 
   List<String> boardSymbols = sections[0].split('');
   if (boardSymbols.where((e) => e == '/').length !=
-      (variant.boardSize.v -
-          1 +
-          (variant.gatingMode == GatingMode.fixed ? 2 : 0))) {
+      (variant.boardSize.v - 1 + (variant.gatingMode == .fixed ? 2 : 0))) {
     throw ('Invalid FEN: wrong number of ranks');
   }
   String turnStr = (strict || sections.length > 1) ? sections[1] : 'w';
@@ -85,7 +83,7 @@ ParseFenResult parseFen({
 
   // Process fixed gates, for variants like musketeer.
   // gate/rbn...BNR/GATE
-  if (variant.gatingMode == GatingMode.fixed) {
+  if (variant.gatingMode == .fixed) {
     gates = [List.filled(size.h, .none), List.filled(size.h, .none)];
     // extract the first and last segments
     List<String> fileStrings = sections[0].split('/');

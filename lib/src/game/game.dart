@@ -248,8 +248,7 @@ class Game {
             (gRank == size.maxRank && colour == Bishop.black)) {
           final gatingMoves = generateGatingMoves(m);
           moves.addAll(gatingMoves);
-          if (gatingMoves.isNotEmpty &&
-              variant.gatingMode == GatingMode.fixed) {
+          if (gatingMoves.isNotEmpty && variant.gatingMode == .fixed) {
             moves.remove(m);
           }
         }
@@ -563,11 +562,11 @@ class Game {
       }
     }
 
-    if (variant.gatingMode == GatingMode.flex) {
+    if (variant.gatingMode == .flex) {
       for (final p in state.gates![colour]) {
         addGatingMove(p);
       }
-    } else if (variant.gatingMode == GatingMode.fixed) {
+    } else if (variant.gatingMode == .fixed) {
       final p = state.gates![colour][gFile];
       if (p.isSomething) {
         addGatingMove(p);
