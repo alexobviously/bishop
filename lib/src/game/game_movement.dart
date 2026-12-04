@@ -118,33 +118,23 @@ extension GameMovement on Game {
     );
     int hash = newState.hash;
     int fromFile = size.file(move.from);
-    if (!(move.child.castling && move.dropOnRookSquare)) {
-      // Move piece from gate to board.
-      if (variant.gatingMode == GatingMode.flex) {
-        gates[turn].remove(move.dropPiece);
-      } else if (variant.gatingMode == GatingMode.fixed) {
-        gates[turn][fromFile] = .none;
-      }
-      final dropPiece = SquareContent.make(
-        move.dropPiece,
-        turn,
-        initialState: true,
-      );
-      hash ^= zobrist.table[move.from][dropPiece.piece.value];
-      board[move.from] = dropPiece;
-    } else {
-      final dropPiece = SquareContent.make(
-        move.dropPiece,
-        turn,
-        initialState: true,
-      );
-      board[move.child.castlingPieceSquare!] = dropPiece;
-      hash ^=
-          zobrist.table[move.child.castlingPieceSquare!][dropPiece.piece.value];
+
+    if (variant.gatingMode == GatingMode.flex) {
+      gates[turn].remove(move.dropPiece);
+    } else if (variant.gatingMode == GatingMode.fixed) {
+      gates[turn][fromFile] = .none;
     }
 
-    // Remove gated piece from gate
-    gates[turn].remove(move.dropPiece);
+    final dropSquare = (move.child.castling && move.dropOnRookSquare)
+        ? move.child.castlingPieceSquare!
+        : move.from;
+    final dropPiece = SquareContent.make(
+      move.dropPiece,
+      turn,
+      initialState: true,
+    );
+    board[dropSquare] = dropPiece;
+    hash ^= zobrist.table[dropSquare][dropPiece.piece.value];
 
     return newState.copyWith(
       board: board,
