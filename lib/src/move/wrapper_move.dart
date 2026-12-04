@@ -40,4 +40,16 @@ class const WrapperMove({
 
   @override
   int get to => child.to;
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! WrapperMove || other.runtimeType != runtimeType) {
+      return false;
+    }
+    return child == other.child;
+  }
+
+  @override
+  int get hashCode => Object.hash(runtimeType, child);
 }

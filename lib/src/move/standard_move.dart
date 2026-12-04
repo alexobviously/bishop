@@ -91,4 +91,35 @@ class const StandardMove({
     );
     return '$fromStr$toStr';
   }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! StandardMove || other.runtimeType != runtimeType) {
+      return false;
+    }
+    return from == other.from &&
+        to == other.to &&
+        capturedPiece == other.capturedPiece &&
+        promoSource == other.promoSource &&
+        promoPiece == other.promoPiece &&
+        castlingDir == other.castlingDir &&
+        castlingPieceSquare == other.castlingPieceSquare &&
+        enPassant == other.enPassant &&
+        setEnPassant == other.setEnPassant;
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    runtimeType,
+    from,
+    to,
+    capturedPiece,
+    promoSource,
+    promoPiece,
+    castlingDir,
+    castlingPieceSquare,
+    enPassant,
+    setEnPassant,
+  );
 }

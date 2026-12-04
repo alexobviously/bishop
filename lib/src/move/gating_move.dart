@@ -10,7 +10,25 @@ class const GatingMove({
   /// that the king came from (false) or the rook (true).
   final bool dropOnRookSquare = false,
 }) extends WrapperMove {
-
   @override
   bool get gate => true;
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! GatingMove || other.runtimeType != runtimeType) {
+      return false;
+    }
+    return child == other.child &&
+        dropPiece == other.dropPiece &&
+        dropOnRookSquare == other.dropOnRookSquare;
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    runtimeType,
+    child,
+    dropPiece,
+    dropOnRookSquare,
+  );
 }

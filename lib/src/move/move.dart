@@ -48,31 +48,38 @@ abstract class const Move() {
   PieceKind? get dropPiece => null;
 
   @override
-  int get hashCode =>
-      from.hashCode ^
-      to.hashCode ^
-      capturedPiece.hashCode ^
-      promoPiece.hashCode ^
-      enPassant.hashCode ^
-      setEnPassant.hashCode ^
-      castling.hashCode ^
-      gate.hashCode ^
-      gate.hashCode ^
-      dropPiece.hashCode;
+  int get hashCode => Object.hash(
+    runtimeType,
+    from,
+    to,
+    capturedPiece,
+    capture,
+    promoPiece,
+    promotion,
+    enPassant,
+    setEnPassant,
+    castling,
+    gate,
+    handDrop,
+    dropPiece,
+  );
 
   @override
   bool operator ==(Object other) {
-    if (other is! Move) return false;
-    if (other.runtimeType != runtimeType) return false;
+    if (identical(this, other)) return true;
+    if (other is! Move || other.runtimeType != runtimeType) return false;
 
     return from == other.from &&
         to == other.to &&
         capturedPiece == other.capturedPiece &&
+        capture == other.capture &&
         promoPiece == other.promoPiece &&
+        promotion == other.promotion &&
         enPassant == other.enPassant &&
         setEnPassant == other.setEnPassant &&
         castling == other.castling &&
         gate == other.gate &&
+        handDrop == other.handDrop &&
         dropPiece == other.dropPiece;
   }
 }
