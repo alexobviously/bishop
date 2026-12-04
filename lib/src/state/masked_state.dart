@@ -126,4 +126,21 @@ class const MaskedState({
       hash: hash ?? this.hash,
     );
   }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is MaskedState &&
+          super == other &&
+          maskedHands == other.maskedHands &&
+          maskedGates == other.maskedGates &&
+          _listEquals(mask, other.mask);
+
+  @override
+  int get hashCode => Object.hash(
+    super.hashCode,
+    maskedHands,
+    maskedGates,
+    Object.hashAll(mask),
+  );
 }

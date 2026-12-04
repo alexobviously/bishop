@@ -16,6 +16,14 @@ abstract class GameResult {
   String toString() => 'GameResult';
 
   String get scoreString => '1/2-1/2';
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is GameResult && other.runtimeType == runtimeType;
+
+  @override
+  int get hashCode => runtimeType.hashCode;
 }
 
 /// A special case to propagate invalidation through to makeMove.
@@ -41,6 +49,13 @@ class WonGame extends GameResult {
 
   @override
   String get scoreString => winner == .white ? '1-0' : '0-1';
+
+  @override
+  bool operator ==(Object other) =>
+      super == other && other is WonGame && winner == other.winner;
+
+  @override
+  int get hashCode => Object.hash(super.hashCode, winner);
 }
 
 class DrawnGame extends GameResult {
@@ -75,6 +90,15 @@ class WonGameCheckLimit extends WonGame {
 
   @override
   String get readable => '${super.readable} by checking $numChecks times';
+
+  @override
+  bool operator ==(Object other) =>
+      super == other &&
+      other is WonGameCheckLimit &&
+      numChecks == other.numChecks;
+
+  @override
+  int get hashCode => Object.hash(super.hashCode, numChecks);
 }
 
 class WonGameEnteredRegion extends WonGame {
@@ -86,6 +110,13 @@ class WonGameEnteredRegion extends WonGame {
 
   @override
   String get readable => '${super.readable} by entering region';
+
+  @override
+  bool operator ==(Object other) =>
+      super == other && other is WonGameEnteredRegion && square == other.square;
+
+  @override
+  int get hashCode => Object.hash(super.hashCode, square);
 }
 
 class WonGameExitedRegion extends WonGame {
@@ -97,6 +128,13 @@ class WonGameExitedRegion extends WonGame {
 
   @override
   String get readable => '${super.readable} by exiting region';
+
+  @override
+  bool operator ==(Object other) =>
+      super == other && other is WonGameExitedRegion && square == other.square;
+
+  @override
+  int get hashCode => Object.hash(super.hashCode, square);
 }
 
 class WonGameRoyalDead extends WonGame {
@@ -119,6 +157,15 @@ class WonGameElimination extends WonGame {
     'by elimination',
     if (pieceType != null) '($pieceType)',
   ].join(' ');
+
+  @override
+  bool operator ==(Object other) =>
+      super == other &&
+      other is WonGameElimination &&
+      pieceType == other.pieceType;
+
+  @override
+  int get hashCode => Object.hash(super.hashCode, pieceType);
 }
 
 class WonGameStalemate extends WonGame {
@@ -143,6 +190,13 @@ class WonGamePoints extends WonGame {
 
   @override
   bool get soft => true;
+
+  @override
+  bool operator ==(Object other) =>
+      super == other && other is WonGamePoints && points == other.points;
+
+  @override
+  int get hashCode => Object.hash(super.hashCode, points);
 }
 
 class DrawnGameStalemate extends DrawnGame {
@@ -174,6 +228,15 @@ class DrawnGameRepetition extends DrawnGame {
 
   @override
   String get readable => '${super.readable} by repetition';
+
+  @override
+  bool operator ==(Object other) =>
+      super == other &&
+      other is DrawnGameRepetition &&
+      repeats == other.repeats;
+
+  @override
+  int get hashCode => Object.hash(super.hashCode, repeats);
 }
 
 class DrawnGameLength extends DrawnGame {
@@ -185,6 +248,15 @@ class DrawnGameLength extends DrawnGame {
 
   @override
   String get readable => '${super.readable} by half move rule';
+
+  @override
+  bool operator ==(Object other) =>
+      super == other &&
+      other is DrawnGameLength &&
+      halfMoves == other.halfMoves;
+
+  @override
+  int get hashCode => Object.hash(super.hashCode, halfMoves);
 }
 
 class DrawnGameBothRoyalsDead extends DrawnGame {
@@ -216,6 +288,13 @@ class DrawnGamePoints extends DrawnGame {
 
   @override
   String get readable => '${super.readable} on points: $points';
+
+  @override
+  bool operator ==(Object other) =>
+      super == other && other is DrawnGamePoints && points == other.points;
+
+  @override
+  int get hashCode => Object.hash(super.hashCode, points);
 }
 
 class DrawnGameEnteredRegion extends DrawnGame {
@@ -229,6 +308,16 @@ class DrawnGameEnteredRegion extends DrawnGame {
   @override
   String get readable =>
       '${super.readable} by ${Bishop.playerName[player]} entering region';
+
+  @override
+  bool operator ==(Object other) =>
+      super == other &&
+      other is DrawnGameEnteredRegion &&
+      player == other.player &&
+      square == other.square;
+
+  @override
+  int get hashCode => Object.hash(super.hashCode, player, square);
 }
 
 class DrawnGameExitedRegion extends DrawnGame {
@@ -242,4 +331,14 @@ class DrawnGameExitedRegion extends DrawnGame {
   @override
   String get readable =>
       '${super.readable} by ${Bishop.playerName[player]} exiting region';
+
+  @override
+  bool operator ==(Object other) =>
+      super == other &&
+      other is DrawnGameExitedRegion &&
+      player == other.player &&
+      square == other.square;
+
+  @override
+  int get hashCode => Object.hash(super.hashCode, player, square);
 }
