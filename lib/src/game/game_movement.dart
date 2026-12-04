@@ -280,15 +280,9 @@ extension GameMovement on Game {
       int castlingSq = size.square(castlingFile, fromRank);
       final rook = board[move.castlingPieceSquare!];
       hash ^= zobrist.table[move.castlingPieceSquare!][rook.piece.value];
-      if (board[castlingSq].isNotEmpty) {
-        hash ^= zobrist.table[castlingSq][board[castlingSq].piece.value];
-      }
-      hash ^= zobrist.table[castlingSq][fromSq.piece.value];
-      if (board[rookSq].isNotEmpty) {
-        hash ^= zobrist.table[rookSq][board[rookSq].piece.value];
-      }
-      hash ^= zobrist.table[rookSq][rook.piece.value];
       board[move.castlingPieceSquare!] = .empty;
+      hash ^= zobrist.table[castlingSq][fromSq.piece.value];
+      hash ^= zobrist.table[rookSq][rook.piece.value];
       board[castlingSq] = fromSq.setInitialState(false);
       board[rookSq] = rook;
       castlingRights = castlingRights.remove(colour);
@@ -322,23 +316,21 @@ extension GameMovement on Game {
           castlingRights = castlingRights.flip(qs);
         }
       }
-      // If the opponent's rook was captured, remove relevant castling rights.
-      if (move.capture && move.capturedPiece!.kind == variant.rookPiece) {
-        // rook captured
-        int toFile = size.file(move.to);
-        final opponent = colour.opponent;
-        bool onFirstRank = size.rank(move.to) == size.firstRank(opponent);
-        CastlingRights ks = opponent == .white ? .wk : .bk;
-        CastlingRights qs = opponent == .white ? .wq : .bq;
-        if (toFile == castlingTargetK &&
-            onFirstRank &&
-            castlingRights.has(ks)) {
-          castlingRights = castlingRights.flip(ks);
-        } else if (toFile == castlingTargetQ &&
-            onFirstRank &&
-            castlingRights.has(qs)) {
-          castlingRights = castlingRights.flip(qs);
-        }
+    }
+    // If the opponent's rook was captured, remove relevant castling rights.
+    if (move.capture && move.capturedPiece!.kind == variant.rookPiece) {
+      // rook captured
+      int toFile = size.file(move.to);
+      final opponent = colour.opponent;
+      bool onFirstRank = size.rank(move.to) == size.firstRank(opponent);
+      CastlingRights ks = opponent == .white ? .wk : .bk;
+      CastlingRights qs = opponent == .white ? .wq : .bq;
+      if (toFile == castlingTargetK && onFirstRank && castlingRights.has(ks)) {
+        castlingRights = castlingRights.flip(ks);
+      } else if (toFile == castlingTargetQ &&
+          onFirstRank &&
+          castlingRights.has(qs)) {
+        castlingRights = castlingRights.flip(qs);
       }
     }
     // If the opponent's castling piece was captured.

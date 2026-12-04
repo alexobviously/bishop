@@ -79,5 +79,67 @@ void main() {
         );
       },
     );
+    test(
+      'Chess960 castling updates Zobrist hash when king lands on rook square',
+      () {
+        // King on f1, rook on g1: O-O puts king on g1 (castlingPieceSquare) and rook on f1.
+        final ks = Game(
+          variant: CommonVariants.chess960(),
+          fen: '4k3/8/8/8/8/8/8/5KR1 w G - 0 1',
+        );
+        final ksCastle = ks.generateLegalMoves().castlingMoves.single;
+        expect(ks.makeMove(ksCastle), isTrue);
+        expect(ks.state.hash, equals(ks.zobrist.compute(ks.state)));
+
+        // King on d1, rook on c1: O-O-O puts king on c1 (castlingPieceSquare) and rook on d1.
+        final qs = Game(
+          variant: CommonVariants.chess960(),
+          fen: '4k3/8/8/8/8/8/8/2RK4 w C - 0 1',
+        );
+        final qsCastle = qs.generateLegalMoves().castlingMoves.single;
+        expect(qs.makeMove(qsCastle), isTrue);
+        expect(qs.state.hash, equals(qs.zobrist.compute(qs.state)));
+      },
+    );
+    test(
+      'Chess960 castling updates Zobrist hash when rook stays on its square',
+      () {
+        // King on e1, rook on f1: O-O moves king to g1 and keeps rook on f1.
+        final ks = Game(
+          variant: CommonVariants.chess960(),
+          fen: '4k3/8/8/8/8/8/8/4KR2 w F - 0 1',
+        );
+        final ksCastle = ks.generateLegalMoves().castlingMoves.single;
+        expect(ks.makeMove(ksCastle), isTrue);
+        expect(ks.state.hash, equals(ks.zobrist.compute(ks.state)));
+
+        // King on e1, rook on d1: O-O-O moves king to c1 and keeps rook on d1.
+        final qs = Game(
+          variant: CommonVariants.chess960(),
+          fen: '4k3/8/8/8/8/8/8/3RK3 w D - 0 1',
+        );
+        final qsCastle = qs.generateLegalMoves().castlingMoves.single;
+        expect(qs.makeMove(qsCastle), isTrue);
+        expect(qs.state.hash, equals(qs.zobrist.compute(qs.state)));
+      },
+    );
+    test(
+      'King capturing opponent unmoved rook removes opponent castling right',
+      () {
+        final ksGame = Game(
+          fen: 'r3k2r/6K1/8/8/8/8/8/8 w kq - 0 1',
+        );
+        expect(ksGame.makeMoveString('g7h8'), isTrue);
+        expect(ksGame.state.castlingRights, CastlingRights.fromString('q'));
+        expect(ksGame.state.hash, equals(ksGame.zobrist.compute(ksGame.state)));
+
+        final qsGame = Game(
+          fen: 'r3k2r/1K6/8/8/8/8/8/8 w kq - 0 1',
+        );
+        expect(qsGame.makeMoveString('b7a8'), isTrue);
+        expect(qsGame.state.castlingRights, CastlingRights.fromString('k'));
+        expect(qsGame.state.hash, equals(qsGame.zobrist.compute(qsGame.state)));
+      },
+    );
   });
 }
