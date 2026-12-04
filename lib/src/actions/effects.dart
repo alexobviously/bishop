@@ -4,7 +4,7 @@ abstract class const ActionEffect();
 
 /// Causes [square] to be set to [content].
 class const EffectModifySquare(
-  final int square,
+  final SquareIndex square,
   final SquareContent content,
 ) extends ActionEffect;
 

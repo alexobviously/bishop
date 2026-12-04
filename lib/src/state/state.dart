@@ -7,7 +7,7 @@ part 'state_transformer.dart';
 /// A record of the game's state at a particular move.
 class const BishopState({
   /// The contents of each square on the board.
-  required final List<SquareContent> board,
+  required final Board board,
 
   /// The previous move that was played. If null, the game has just started.
   final Move? move,
@@ -32,15 +32,15 @@ class const BishopState({
   required final CastlingRights castlingRights,
 
   /// The en passant square, if one is available.
-  final int? epSquare,
+  final SquareIndex? epSquare,
 
   /// The squares the kings (or equivalent) currently reside on.
   /// Index 0 - white, index 1 - black.
-  required final List<int> royalSquares,
+  required final List<SquareIndex> royalSquares,
 
   /// The squares that the castling pieces currently reside on.
   /// This will usually be equivalent to [royalSquares].
-  required final List<int> castlingSquares,
+  required final List<SquareIndex> castlingSquares,
 
   /// A list of files that have been untouched for each player.
   /// For use with e.g. Seirawan chess, where pieces can only be gated on files
@@ -111,7 +111,7 @@ class const BishopState({
           hash == other.hash &&
           move == other.move &&
           result == other.result &&
-          _listEquals(board, other.board) &&
+          _listEquals(board.squares, other.board.squares) &&
           _listEquals(royalSquares, other.royalSquares) &&
           _listEquals(castlingSquares, other.castlingSquares) &&
           _nestedListEquals(virginFiles, other.virginFiles) &&
@@ -131,7 +131,7 @@ class const BishopState({
     hash,
     move,
     result,
-    Object.hashAll(board),
+    Object.hashAll(board.squares),
     Object.hashAll(royalSquares),
     Object.hashAll(castlingSquares),
     _nestedListHash(virginFiles),
@@ -142,16 +142,16 @@ class const BishopState({
   );
 
   BishopState copyWith({
-    List<SquareContent>? board,
+    Board? board,
     Move? move,
     StateMeta? meta,
     Colour? turn,
     int? halfMoves,
     int? fullMoves,
     CastlingRights? castlingRights,
-    int? epSquare,
-    List<int>? royalSquares,
-    List<int>? castlingSquares,
+    SquareIndex? epSquare,
+    List<SquareIndex>? royalSquares,
+    List<SquareIndex>? castlingSquares,
     List<List<int>>? virginFiles,
     List<Hand>? hands,
     List<Hand>? gates,
@@ -213,7 +213,7 @@ class const BishopState({
     if (invalidMove) return this;
     if (effects.isEmpty) return this;
     int hash = this.hash;
-    List<SquareContent> board = [...this.board];
+    Board board = this.board.copy();
     List<int> pieces = [...this.pieces];
     GameResult? result = this.result;
     List<Hand>? hands = this.hands != null
@@ -223,13 +223,14 @@ class const BishopState({
     for (ActionEffect effect in effects) {
       if (effect is EffectModifySquare) {
         if (zobrist != null && effect.content.isNotEmpty) {
-          hash ^= zobrist.table[effect.square][effect.content.piece.value];
+          hash ^=
+              zobrist.table[effect.square.value][effect.content.piece.value];
         }
         bool capture = board[effect.square].isNotEmpty;
         if (capture) {
           final piece = board[effect.square].piece;
           if (zobrist != null) {
-            hash ^= zobrist.table[effect.square][piece.value];
+            hash ^= zobrist.table[effect.square.value][piece.value];
           }
           pieces[piece.value]--;
         }
@@ -239,7 +240,9 @@ class const BishopState({
           pieces[effect.content.piece.value]++;
         }
       } else if (effect is EffectSetCustomState) {
-        board[effect.variable + size.h] = .customState(effect.value);
+        board[SquareIndex(effect.variable + size.h)] = .customState(
+          effect.value,
+        );
       } else if (effect is EffectSetGameResult) {
         result = effect.result;
       } else if (effect is EffectAddToHand) {
@@ -285,7 +288,7 @@ class const BishopState({
   List<String> capturedPiecesList() => expandCountMap(capturedPieces());
 
   String pieceOnSquare(String square) {
-    int sq = meta!.variant.boardSize.squareNumber(square);
+    final sq = meta!.variant.boardSize.squareNumber(square);
     return meta!.variant.pieceSymbol(board[sq].kind, board[sq].colour);
   }
 

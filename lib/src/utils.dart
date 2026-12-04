@@ -43,7 +43,7 @@ Variant? variantFromString(String name, {bool allowIncomplete = true}) =>
 
 /// Generates an ASCII representation of the board.
 String boardToAscii(
-  List<SquareContent> board, {
+  Board board, {
   bool unicode = false,
   BuiltVariant? variant,
 }) {
@@ -55,7 +55,7 @@ String boardToAscii(
     String rankStr = rank > 9 ? '$rank |' : ' $rank |';
     output = '$output$rankStr';
     for (int j in Iterable<int>.generate(variant.boardSize.h).toList()) {
-      SquareContent sq = board[i * variant.boardSize.h * 2 + j];
+      SquareContent sq = board[SquareIndex(i * variant.boardSize.h * 2 + j)];
       String char = variant.pieces[sq.kind.value].char(sq.colour);
       if (unicode && Bishop.unicodePieces.containsKey(char)) {
         char = Bishop.unicodePieces[char]!;
@@ -91,28 +91,32 @@ List<T> expandCountMap<T>(Map<T, int> input) =>
 
 /// Builds a simple board mask from a list of visible squares.
 /// A value of 1 in the mask indicates a visible square, and 0 is invisible.
-List<int> buildMask(BoardSize size, Iterable<int> visibleSquares) =>
-    List.generate(size.numIndices, (i) => visibleSquares.contains(i) ? 1 : 0);
+List<int> buildMask(BoardSize size, Iterable<SquareIndex> visibleSquares) =>
+    List.generate(
+      size.numIndices,
+      (i) => visibleSquares.contains(SquareIndex(i)) ? 1 : 0,
+    );
 
-/// Masks [board] with a a simple [mask], such as the one built by `buildMask`.
-List<SquareContent> maskBoard(List<SquareContent> board, List<int> mask) =>
-    board
-        .asMap()
-        .entries
-        .map((e) => mask[e.key] == 0 ? SquareContent.empty : e.value)
-        .toList();
+/// Masks [board] with a simple [mask], such as the one built by `buildMask`.
+Board maskBoard(Board board, List<int> mask) => Board(
+  board.squares
+      .asMap()
+      .entries
+      .map((e) => mask[e.key] == 0 ? SquareContent.empty : e.value)
+      .toList(),
+);
 
 /// Gets all squares that are visible for [player] in [state], given all of
 /// their pieces can see [area] around them.
-Set<int> visibleSquares({
-  required List<SquareContent> board,
+Set<SquareIndex> visibleSquares({
+  required Board board,
   required BoardSize size,
   required Colour player,
   required Area area,
-}) => board
+}) => board.squares
     .asMap()
     .entries
     .where((e) => e.value.isNotEmpty && e.value.colour == player)
-    .map((e) => e.key)
+    .map((e) => SquareIndex(e.key))
     .expand((e) => size.squaresForArea(e, area))
     .toSet();

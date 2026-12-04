@@ -14,7 +14,7 @@ ParseFenResult parseFen({
   bool initialPosition = false,
   int? seed,
 }) {
-  List<SquareContent>? initialBoard;
+  Board? initialBoard;
   if (!initialPosition) {
     initialBoard = parseFen(
       fen: variant.data.getStartPosition(seed: seed),
@@ -22,15 +22,12 @@ ParseFenResult parseFen({
       initialPosition: true,
     ).state.board;
   }
-  bool squareHasInitialPiece(int square, Piece piece) =>
+  bool squareHasInitialPiece(SquareIndex square, Piece piece) =>
       initialPosition || initialBoard?[square].piece == piece;
   final size = variant.boardSize;
   final pieceLookup = variant.pieceIndexLookup;
 
-  List<SquareContent> board = List.filled(
-    variant.boardSize.numSquares * 2,
-    .empty,
-  );
+  Board board = .filled(variant.boardSize.numSquares * 2, .empty);
   List<String> sections = fen.split(' ');
 
   // Parse hands for variants with drops
@@ -122,10 +119,16 @@ ParseFenResult parseFen({
     }
   }
 
-  int sq = 0;
+  SquareIndex sq = .boardStart;
   int emptySquares = 0;
-  List<int> royalSquares = List.filled(Bishop.numPlayers, Bishop.invalid);
-  List<int> castlingSquares = List.filled(Bishop.numPlayers, Bishop.invalid);
+  List<SquareIndex> royalSquares = List.filled(
+    Bishop.numPlayers,
+    Bishop.invalid,
+  );
+  List<SquareIndex> castlingSquares = List.filled(
+    Bishop.numPlayers,
+    Bishop.invalid,
+  );
 
   for (String c in boardSymbols) {
     if (c == '~') {
@@ -141,10 +144,10 @@ ParseFenResult parseFen({
         throw ('Invalid FEN: rank overflow [$c, ${sq + emptySquares - 1}]');
       }
     } else {
-      sq += emptySquares;
+      sq = sq + emptySquares;
       emptySquares = 0;
     }
-    if (c == '/') sq += variant.boardSize.h;
+    if (c == '/') sq = sq + variant.boardSize.h;
     if (pieceLookup.containsKey(symbol)) {
       if (!size.onBoard(sq)) {
         throw ('Invalid FEN: rank overflow [$c, $sq]');
@@ -164,7 +167,7 @@ ParseFenResult parseFen({
       if (variant.pieces[pieceIndex.value].type.castling) {
         castlingSquares[colour] = sq;
       }
-      sq++;
+      sq = sq + 1;
     }
   }
 
@@ -242,8 +245,8 @@ class const CastlingSetup({
 
 CastlingSetup setupCastling({
   required String castlingString,
-  required List<int> castlingSquares,
-  required List<SquareContent> board,
+  required List<SquareIndex> castlingSquares,
+  required Board board,
   required BuiltVariant variant,
 }) {
   if (castlingString == '-') {
@@ -286,7 +289,7 @@ CastlingSetup setupCastling({
       int r = i * (size.v - 1) * size.north;
       bool kingside = false;
       for (int j = 0; j < size.h; j++) {
-        final piece = board[r + j].kind;
+        final piece = board[SquareIndex(r + j)].kind;
         if (piece == variant.castlingPiece) {
           kingside = true;
         } else if (piece == variant.rookPiece) {

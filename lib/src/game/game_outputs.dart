@@ -260,7 +260,7 @@ extension GameOutputs on Game {
 
     for (int i = 0; i < variant.boardSize.v; i++) {
       for (int j = 0; j < variant.boardSize.h; j++) {
-        int s = (i * variant.boardSize.h * 2) + j;
+        final s = SquareIndex((i * variant.boardSize.h * 2) + j);
         final sq = board[s];
         if (sq.isEmpty) {
           empty++;
@@ -358,8 +358,9 @@ extension GameOutputs on Game {
   List<String> boardSymbols([bool full = false]) {
     List<String> symbols = [];
     for (int i = 0; i < board.length; i++) {
-      if (full || size.onBoard(i)) {
-        final piece = board[i];
+      final sq = SquareIndex(i);
+      if (full || size.onBoard(sq)) {
+        final piece = board[sq];
         String symbol = piece.isEmpty
             ? ''
             : variant.pieces[piece.kind.value].symbol;

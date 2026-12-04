@@ -21,7 +21,7 @@ class Game {
   late Zobrist zobrist;
 
   final int? startPosSeed;
-  List<SquareContent> get board => state.board;
+  Board get board => state.board;
   late String startPosition;
   List<BishopState> history = [];
   BishopState get state => history.last;
@@ -107,10 +107,11 @@ class Game {
     params ??= MoveGenParams.normal;
     List<Move> moves = [];
     for (int i = 0; i < board.length; i++) {
-      final target = board[i];
+      final sq = SquareIndex(i);
+      final target = board[sq];
       if (target.isNotEmpty &&
           (target.colour == player || target.colour == Bishop.neutralPassive)) {
-        List<Move> pieceMoves = generatePieceMoves(i, params);
+        List<Move> pieceMoves = generatePieceMoves(sq, params);
         moves.addAll(pieceMoves);
         if (params.onlyOne && moves.isNotEmpty) return moves;
       }
@@ -182,7 +183,7 @@ class Game {
 
   /// Generates all moves for the piece on [square] in accordance with [options].
   List<Move> generatePieceMoves(
-    int square, [
+    SquareIndex square, [
     MoveGenParams options = MoveGenParams.normal,
   ]) {
     final piece = board[square];
@@ -202,13 +203,15 @@ class Game {
     }
 
     List<Move> moves = [];
-    int from = square;
+    SquareIndex from = square;
     bool exit = false;
 
     void generateTeleportMoves(TeleportMoveDefinition md) {
-      for (int to = 0; to < size.numIndices; to++) {
+      for (int i = 0; i < size.numIndices; i++) {
+        SquareIndex to = SquareIndex(i);
         if (!size.onBoard(to)) {
-          to += size.h;
+          i += size.h;
+          to = SquareIndex(i);
           if (!size.onBoard(to)) break;
         }
         if (to == square) continue;
@@ -288,14 +291,14 @@ class Game {
 
       for (int i = 0; i < range; i++) {
         if (exit) break;
-        int to = square + md.normalised * (i + 1) * dirMult;
+        final to = square + md.normalised * (i + 1) * dirMult;
         if (!size.onBoard(to)) break;
         if (variant.hasRegions) {
           if (!variant.allowMovement(piece.piece, to)) break;
         }
         if (md.lame) {
-          int fromLame = from + md.normalised * i * dirMult;
-          int blockSq = fromLame + md.lameNormalised! * dirMult;
+          final fromLame = from + md.normalised * i * dirMult;
+          final blockSq = fromLame + md.lameNormalised! * dirMult;
           if (board[blockSq].isNotEmpty && !options.ignorePieces) break;
         }
 
@@ -420,14 +423,17 @@ class Game {
         int targetFile = i == 0
             ? variant.castlingOptions.kTarget!
             : variant.castlingOptions.qTarget!;
-        int targetSq = size.square(
+        final targetSq = size.square(
           targetFile,
           royalRank,
         ); // where the king lands
         int rookFile = i == 0 ? castlingTargetK! : castlingTargetQ!;
-        int rookSq = size.square(rookFile, royalRank); // where the rook starts
+        final rookSq = size.square(
+          rookFile,
+          royalRank,
+        ); // where the rook starts
         int rookTargetFile = i == 0 ? targetFile - 1 : targetFile + 1;
-        int rookTargetSq = size.square(
+        final rookTargetSq = size.square(
           rookTargetFile,
           royalRank,
         ); // where the rook lands
@@ -454,7 +460,7 @@ class Game {
           if (numRookMidSquares > 1) {
             for (int j = 1; j <= numRookMidSquares; j++) {
               int midFile = rookFile + (rookFile > targetFile ? -j : j);
-              int midSq = size.square(midFile, royalRank);
+              final midSq = size.square(midFile, royalRank);
               if (board[midSq].isNotEmpty && midFile != castlingFile) {
                 valid = false;
                 break;
@@ -469,7 +475,7 @@ class Game {
             // as to why this is first.
             if (midFile == rookFile) continue;
 
-            int midSq = size.square(midFile, royalRank);
+            final midSq = size.square(midFile, royalRank);
 
             // None of these squares can be attacked
             if (isAttacked(midSq, colour.opponent)) {
@@ -635,7 +641,7 @@ class Game {
 
   /// Checks if [square] is attacked by [player].
   /// Works by generating all legal moves for the other player, and therefore is slow.
-  bool isAttacked(int square, Colour player) {
+  bool isAttacked(SquareIndex square, Colour player) {
     List<Move> attacks = generatePlayerMoves(
       player,
       MoveGenParams.squareAttacks(square),
@@ -651,14 +657,15 @@ class Game {
 
   /// Finds all the pieces for [player] attacking [square].
   /// Returns a list of the squares those pieces are on.
-  Set<int> getAttackers(int square, Colour player) => generatePlayerMoves(
-    player,
-    MoveGenParams.squareAttacks(square, false),
-  ).map((e) => e.from).toSet();
+  Set<SquareIndex> getAttackers(SquareIndex square, Colour player) =>
+      generatePlayerMoves(
+        player,
+        MoveGenParams.squareAttacks(square, false),
+      ).map((e) => e.from).toSet();
 
   /// Finds all pieces attacking [player]'s king.
   /// Returns a list of the squares those pieces are on.
-  Set<int> getKingAttackers(Colour player) =>
+  Set<SquareIndex> getKingAttackers(Colour player) =>
       getAttackers(state.royalSquares[player], player.opponent);
 
   /// Check the number of times the current position has occurred in the hash table.

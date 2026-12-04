@@ -5,10 +5,10 @@ part of 'move.dart';
 /// that can be made by a piece. For that, see `MoveDefinition`.
 class const StandardMove({
   /// The board location this move starts at.
-  @override required final int from,
+  @override required final SquareIndex from,
 
   /// The board location this move ends at.
-  @override required final int to,
+  @override required final SquareIndex to,
 
   /// The piece (including colour and flags) that is being captured, if one is.
   @override final SquareContent? capturedPiece,
@@ -23,7 +23,7 @@ class const StandardMove({
   final CastlingDirection? castlingDir,
 
   /// The square where the castling piece (e.g. a rook), is located.
-  final int? castlingPieceSquare,
+  final SquareIndex? castlingPieceSquare,
 
   /// If this move is en passant.
   @override final bool enPassant = false,
@@ -54,13 +54,13 @@ class const StandardMove({
   }
 
   StandardMove copyWith({
-    int? from,
-    int? to,
+    SquareIndex? from,
+    SquareIndex? to,
     SquareContent? capturedPiece,
     PieceKind? promoSource,
     PieceKind? promoPiece,
     CastlingDirection? castlingDir,
-    int? castlingPieceSquare,
+    SquareIndex? castlingPieceSquare,
     bool? enPassant,
     bool? setEnPassant,
   }) {

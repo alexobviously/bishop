@@ -21,7 +21,7 @@ class const WrapperMove({
   bool get enPassant => child.enPassant;
 
   @override
-  int get from => child.from;
+  SquareIndex get from => child.from;
 
   @override
   bool get gate => child.gate;
@@ -39,7 +39,7 @@ class const WrapperMove({
   bool get setEnPassant => child.setEnPassant;
 
   @override
-  int get to => child.to;
+  SquareIndex get to => child.to;
 
   @override
   bool operator ==(Object other) {

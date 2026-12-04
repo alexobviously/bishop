@@ -4,13 +4,13 @@ part of 'move.dart';
 /// This is only for hand drops, not gating moves, which are currently still
 /// part of `StandardMove`.
 class const DropMove({
-  @override required final int to,
+  @override required final SquareIndex to,
   required final PieceKind piece,
 }) extends Move {
   @override
   bool get handDrop => true;
   @override
-  int get from => Bishop.hand;
+  SquareIndex get from => Bishop.hand;
 
   @override
   PieceKind get dropPiece => piece;

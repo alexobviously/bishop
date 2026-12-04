@@ -12,9 +12,10 @@ abstract class Drops {
         final size = variant.boardSize;
         List<Move> drops = [];
         for (int i = 0; i < size.numIndices; i++) {
-          if (!size.onBoard(i)) continue;
-          if (state.board[i].isNotEmpty) continue;
-          int hRank = size.rank(i);
+          final sq = SquareIndex(i);
+          if (!size.onBoard(sq)) continue;
+          if (state.board[sq].isNotEmpty) continue;
+          int hRank = size.rank(sq);
           bool onEdgeRank = hRank == Bishop.rank1 || hRank == size.maxRank;
           for (final p in hand) {
             if (restrictPromoPieces) {
@@ -23,8 +24,8 @@ abstract class Drops {
                 continue;
               }
             }
-            final m = DropMove(to: i, piece: p);
-            // NormalMove m = NormalMove.drop(to: i, dropPiece: p);
+            final m = DropMove(to: sq, piece: p);
+            // NormalMove m = NormalMove.drop(to: sq, dropPiece: p);
             drops.add(m);
           }
         }
@@ -45,10 +46,10 @@ abstract class Drops {
     if (hand.isEmpty) return [];
     final size = params.variant.boardSize;
     List<Move> drops = [];
-    for (int i in size.squaresForRegion(region)) {
-      if (!size.onBoard(i)) continue;
-      if (params.state.board[i].isNotEmpty) continue;
-      drops.addAll(hand.map((e) => DropMove(to: i, piece: e)));
+    for (final sq in size.squaresForRegion(region)) {
+      if (!size.onBoard(sq)) continue;
+      if (params.state.board[sq].isNotEmpty) continue;
+      drops.addAll(hand.map((e) => DropMove(to: sq, piece: e)));
     }
     return drops;
   };

@@ -91,13 +91,17 @@ void main() {
     test('states differing in any semantic field are not equal', () {
       final base = Game(variant: Variant.standard()).state;
 
-      final modifiedBoard = List<SquareContent>.from(base.board);
-      modifiedBoard[0] = SquareContent.empty;
+      final modifiedBoard = base.board.copy();
+      modifiedBoard[const SquareIndex(0)] = SquareContent.empty;
       expect(base.copyWith(board: modifiedBoard), isNot(equals(base)));
 
       expect(
         base.copyWith(
-          move: const StandardMove(from: 12, to: 28, setEnPassant: true),
+          move: const StandardMove(
+            from: SquareIndex(12),
+            to: SquareIndex(28),
+            setEnPassant: true,
+          ),
         ),
         isNot(equals(base)),
       );
@@ -109,10 +113,13 @@ void main() {
         base.copyWith(castlingRights: CastlingRights.none),
         isNot(equals(base)),
       );
-      expect(base.copyWith(epSquare: 20), isNot(equals(base)));
       expect(
-        base.copyWith(epSquare: 20),
-        isNot(equals(base.copyWith(epSquare: 21))),
+        base.copyWith(epSquare: const SquareIndex(20)),
+        isNot(equals(base)),
+      );
+      expect(
+        base.copyWith(epSquare: const SquareIndex(20)),
+        isNot(equals(base.copyWith(epSquare: const SquareIndex(21)))),
       );
 
       expect(
@@ -236,7 +243,7 @@ void main() {
         final white = Colour(int.parse('0'));
         final black = Colour(int.parse('1'));
         final count3 = int.parse('3');
-        final sq12 = int.parse('12');
+        final sq12 = SquareIndex(int.parse('12'));
         final pts10 = int.parse('10');
         final half100 = int.parse('100');
         final pieceP = String.fromCharCodes([80]);
@@ -322,15 +329,31 @@ void main() {
         ),
       );
       expect(
-        const WonGameEnteredRegion(winner: Bishop.white, square: 10),
+        const WonGameEnteredRegion(
+          winner: Bishop.white,
+          square: SquareIndex(10),
+        ),
         isNot(
-          equals(const WonGameExitedRegion(winner: Bishop.white, square: 10)),
+          equals(
+            const WonGameExitedRegion(
+              winner: Bishop.white,
+              square: SquareIndex(10),
+            ),
+          ),
         ),
       );
       expect(
-        const WonGameEnteredRegion(winner: Bishop.white, square: 10),
+        const WonGameEnteredRegion(
+          winner: Bishop.white,
+          square: SquareIndex(10),
+        ),
         isNot(
-          equals(const WonGameEnteredRegion(winner: Bishop.white, square: 11)),
+          equals(
+            const WonGameEnteredRegion(
+              winner: Bishop.white,
+              square: SquareIndex(11),
+            ),
+          ),
         ),
       );
       expect(
@@ -362,17 +385,31 @@ void main() {
         isNot(equals(const DrawnGamePoints(20))),
       );
       expect(
-        const DrawnGameEnteredRegion(player: Bishop.white, square: 10),
+        const DrawnGameEnteredRegion(
+          player: Bishop.white,
+          square: SquareIndex(10),
+        ),
         isNot(
           equals(
-            const DrawnGameEnteredRegion(player: Bishop.black, square: 10),
+            const DrawnGameEnteredRegion(
+              player: Bishop.black,
+              square: SquareIndex(10),
+            ),
           ),
         ),
       );
       expect(
-        const DrawnGameExitedRegion(player: Bishop.white, square: 10),
+        const DrawnGameExitedRegion(
+          player: Bishop.white,
+          square: SquareIndex(10),
+        ),
         isNot(
-          equals(const DrawnGameExitedRegion(player: Bishop.white, square: 11)),
+          equals(
+            const DrawnGameExitedRegion(
+              player: Bishop.white,
+              square: SquareIndex(11),
+            ),
+          ),
         ),
       );
     });

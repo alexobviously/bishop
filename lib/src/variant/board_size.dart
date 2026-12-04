@@ -46,32 +46,42 @@ class const BoardSize(
   /// A Xiangqi board.
   static const xiangqi = BoardSize(9, 10);
 
-  /// Returns the rank that [square] is on.
-  int file(int square) => square % (h * 2);
+  /// Returns the file that [square] is on.
+  int file(SquareIndex square) => square.value % (h * 2);
 
-  /// Returns that file that [square] is on.
-  int rank(int square) => v - (square ~/ (h * 2)) - 1;
+  /// Returns the rank that [square] is on.
+  int rank(SquareIndex square) => v - (square.value ~/ (h * 2)) - 1;
 
   /// Gets the square index at [file] and [rank].
-  int square(int file, int rank) => (v - rank - 1) * (h * 2) + file;
+  SquareIndex square(int file, int rank) =>
+      SquareIndex((v - rank - 1) * (h * 2) + file);
+
+  /// Converts a 0x88 [square] index into a dense `0 .. numSquares - 1` index
+  /// (row-major from the top rank down, matching [GameOutputs.boardSymbols]).
+  int denseIndex(SquareIndex square) =>
+      (square.value ~/ (h * 2)) * h + (square.value % (h * 2));
+
+  /// Converts a dense `0 .. numSquares - 1` index into a 0x88 [SquareIndex].
+  SquareIndex fromDenseIndex(int index) =>
+      SquareIndex((index ~/ h) * (h * 2) + (index % h));
 
   /// Returns true if [a] and [b] are facing.
   /// Useful for Xiangqi's flying generals rule.
-  bool squaresOnSameFile(int a, int b) => file(a) == file(b);
+  bool squaresOnSameFile(SquareIndex a, SquareIndex b) => file(a) == file(b);
 
   /// Returns true if [a] and [b] are on the same rank.
-  bool squaresOnSameRank(int a, int b) => rank(a) == rank(b);
+  bool squaresOnSameRank(SquareIndex a, SquareIndex b) => rank(a) == rank(b);
 
   /// Whether [a] and [b] are connected by a rook move.
-  bool orthogonallyConnected(int a, int b) =>
+  bool orthogonallyConnected(SquareIndex a, SquareIndex b) =>
       squaresOnSameFile(a, b) || squaresOnSameRank(a, b);
 
   /// Whether [a] and [b] are connected by a bishop move.
-  bool diagonallyConnected(int a, int b) =>
+  bool diagonallyConnected(SquareIndex a, SquareIndex b) =>
       (rank(b) - rank(a)).abs() == (file(b) - file(a)).abs();
 
   /// Gets a Direction between [a] and [b].
-  Direction directionBetween(int a, int b) =>
+  Direction directionBetween(SquareIndex a, SquareIndex b) =>
       Direction(file(b) - file(a), rank(b) - rank(a));
 
   /// [a] and [b] are square names like 'd4', 'h10'.
@@ -79,7 +89,7 @@ class const BoardSize(
       directionBetween(squareNumber(a), squareNumber(b));
 
   /// Determine what sort of direction connects [a] and  [b].
-  DirectionType directionTypeBetween(int a, int b) =>
+  DirectionType directionTypeBetween(SquareIndex a, SquareIndex b) =>
       directionBetween(a, b).type;
 
   /// [a] and [b] are square names like 'd4', 'h10'.
@@ -87,7 +97,7 @@ class const BoardSize(
       directionTypeBetween(squareNumber(a), squareNumber(b));
 
   /// Whether [a] and [b] are connected by a move in [direction].
-  bool connected(int a, int b, Direction direction) {
+  bool connected(SquareIndex a, SquareIndex b, Direction direction) {
     int fileDiff = file(b) - file(a);
     if (direction.h == 0 && fileDiff != 0) return false;
     int rankDiff = rank(b) - rank(a);
@@ -104,29 +114,29 @@ class const BoardSize(
   int lastRank(Colour colour) => firstRank(colour.opponent);
 
   // Returns true if [square] is within the bounds of [region].
-  bool inRegion(int square, Region region) =>
+  bool inRegion(SquareIndex square, Region region) =>
       region.contains(file(square), rank(square));
 
   /// Determines whether a square is on the board.
-  bool onBoard(int square) {
-    if (square < 0) return false;
-    if (square >= numIndices) return false;
-    int x = square % (h * 2);
+  bool onBoard(SquareIndex square) {
+    if (square.value < 0) return false;
+    if (square.value >= numIndices) return false;
+    int x = square.value % (h * 2);
     return x < h;
   }
 
   /// Returns all the squares in [area], translated to [centre] - a square id.
-  Iterable<int> squaresForArea(int centre, Area area) =>
+  Iterable<SquareIndex> squaresForArea(SquareIndex centre, Area area) =>
       area.translate(file(centre), rank(centre)).squares(this);
 
   /// Returns all of the squares in [region].
   /// If you want to find the squares for an `Area`, use `squaresForArea()`.
-  Iterable<int> squaresForRegion(Region region) => region.squares(this);
+  Iterable<SquareIndex> squaresForRegion(Region region) => region.squares(this);
 
   /// Returns the name for a square, according to chess conventions, e.g. c6, b1.
-  String squareName(int square) {
-    int rank = v - (square ~/ (h * 2));
-    int file = square % (h * 2);
+  String squareName(SquareIndex square) {
+    int rank = v - (square.value ~/ (h * 2));
+    int file = square.value % (h * 2);
     String fileName = String.fromCharCode(Bishop.asciiA + file);
     return '$fileName$rank';
   }
@@ -146,7 +156,7 @@ class const BoardSize(
   }
 
   /// Returns the square id for a square with [name].
-  int squareNumber(String name) {
+  SquareIndex squareNumber(String name) {
     name = name.toLowerCase();
     final RegExpMatch? match = _squareNameRegex.firstMatch(name);
     assert(match != null, 'Invalid square name: $name');
@@ -155,12 +165,12 @@ class const BoardSize(
     final String rank = match.group(2)!;
     final int fileNum = file.codeUnits[0] - Bishop.asciiA;
     final int rankNum = v - int.parse(rank);
-    final int square = rankNum * h * 2 + fileNum;
-    return square;
+    return SquareIndex(rankNum * h * 2 + fileNum);
   }
 
   /// Gets the secret (off-board) square [i], for storing flags in.
-  int secretSquare(int i) => ((i ~/ h) * 2 * h) + (i % h) + h;
+  SquareIndex secretSquare(int i) =>
+      SquareIndex(((i ~/ h) * 2 * h) + (i % h) + h);
 
   @override
   String toString() => 'BoardSize($h, $v)';

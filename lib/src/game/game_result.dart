@@ -102,7 +102,7 @@ class WonGameCheckLimit extends WonGame {
 }
 
 class WonGameEnteredRegion extends WonGame {
-  final int square;
+  final SquareIndex square;
   const WonGameEnteredRegion({required super.winner, required this.square});
 
   @override
@@ -120,7 +120,7 @@ class WonGameEnteredRegion extends WonGame {
 }
 
 class WonGameExitedRegion extends WonGame {
-  final int square;
+  final SquareIndex square;
   const WonGameExitedRegion({required super.winner, required this.square});
 
   @override
@@ -299,7 +299,7 @@ class DrawnGamePoints extends DrawnGame {
 
 class DrawnGameEnteredRegion extends DrawnGame {
   final Colour player;
-  final int square;
+  final SquareIndex square;
   const DrawnGameEnteredRegion({required this.player, required this.square});
 
   @override
@@ -322,7 +322,7 @@ class DrawnGameEnteredRegion extends DrawnGame {
 
 class DrawnGameExitedRegion extends DrawnGame {
   final Colour player;
-  final int square;
+  final SquareIndex square;
   const DrawnGameExitedRegion({required this.player, required this.square});
 
   @override
