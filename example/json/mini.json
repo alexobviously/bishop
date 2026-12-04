@@ -1,7 +1,7 @@
 {
  "name": "Mini Chess",
  "description": "",
- "bishopVersion": "2.0.0",
+ "bishopVersion": "2.0.1",
  "boardSize": "6x6",
  "pieceTypes": {
   "P": {

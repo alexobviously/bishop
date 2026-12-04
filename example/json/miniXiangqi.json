@@ -1,7 +1,7 @@
 {
  "name": "Mini Xiangqi",
  "description": "A miniature variant of Xiangqi, played on a 7x7 board with no river.",
- "bishopVersion": "2.0.0",
+ "bishopVersion": "2.0.1",
  "boardSize": "7x7",
  "pieceTypes": {
   "K": {

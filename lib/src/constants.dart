@@ -16,7 +16,7 @@ typedef Hand = List<PieceKind>;
 
 // TODO: there's a lot of stuff here now, maybe refactor and not call this constants?
 class Bishop {
-  static const version = '2.0.0';
+  static const version = '2.0.1';
 
   static const Colour white = .white;
   static const Colour black = .black;

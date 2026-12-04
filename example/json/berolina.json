@@ -1,7 +1,7 @@
 {
  "name": "Berolina Chess",
  "description": "",
- "bishopVersion": "2.0.0",
+ "bishopVersion": "2.0.1",
  "boardSize": "8x8",
  "pieceTypes": {
   "P": {

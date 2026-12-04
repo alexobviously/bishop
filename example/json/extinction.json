@@ -1,7 +1,7 @@
 {
  "name": "Extinction Chess",
  "description": "The first player that does not have pieces of all types loses the game.",
- "bishopVersion": "2.0.0",
+ "bishopVersion": "2.0.1",
  "boardSize": "8x8",
  "pieceTypes": {
   "P": {

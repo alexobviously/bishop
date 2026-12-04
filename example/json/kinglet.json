@@ -1,7 +1,7 @@
 {
  "name": "Kinglet Chess",
  "description": "The first player to capture all the opponent's pawns wins.",
- "bishopVersion": "2.0.0",
+ "bishopVersion": "2.0.1",
  "boardSize": "8x8",
  "pieceTypes": {
   "P": {

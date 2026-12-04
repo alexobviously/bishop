@@ -1,7 +1,7 @@
 {
  "name": "Five Field Kono",
  "description": "",
- "bishopVersion": "2.0.0",
+ "bishopVersion": "2.0.1",
  "boardSize": "5x5",
  "pieceTypes": {"P": {"betza": "mF"}},
  "castlingOptions": {"enabled": false},

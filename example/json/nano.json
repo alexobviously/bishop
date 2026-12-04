@@ -1,7 +1,7 @@
 {
  "name": "Nano Chess",
  "description": "",
- "bishopVersion": "2.0.0",
+ "bishopVersion": "2.0.1",
  "boardSize": "4x5",
  "pieceTypes": {
   "P": {
