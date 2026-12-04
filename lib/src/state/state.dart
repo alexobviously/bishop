@@ -93,6 +93,54 @@ class const BishopState({
   @override
   String toString() => 'State(turn: $turn, moves: $fullMoves, hash: $hash)';
 
+  /// Compares two [BishopState] instances by their semantic game-state values.
+  ///
+  /// [meta] is intentionally excluded because it only caches presentation and
+  /// variant metadata (e.g. algebraic/SAN move strings) for mainline moves;
+  /// otherwise identical states with and without [meta] are equal.
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is BishopState &&
+          other.runtimeType == runtimeType &&
+          turn == other.turn &&
+          halfMoves == other.halfMoves &&
+          fullMoves == other.fullMoves &&
+          castlingRights == other.castlingRights &&
+          epSquare == other.epSquare &&
+          hash == other.hash &&
+          move == other.move &&
+          result == other.result &&
+          _listEquals(board, other.board) &&
+          _listEquals(royalSquares, other.royalSquares) &&
+          _listEquals(castlingSquares, other.castlingSquares) &&
+          _nestedListEquals(virginFiles, other.virginFiles) &&
+          _nullableNestedListEquals(hands, other.hands) &&
+          _nullableNestedListEquals(gates, other.gates) &&
+          _listEquals(pieces, other.pieces) &&
+          _listEquals(checks, other.checks);
+
+  @override
+  int get hashCode => Object.hash(
+    runtimeType,
+    turn,
+    halfMoves,
+    fullMoves,
+    castlingRights,
+    epSquare,
+    hash,
+    move,
+    result,
+    Object.hashAll(board),
+    Object.hashAll(royalSquares),
+    Object.hashAll(castlingSquares),
+    _nestedListHash(virginFiles),
+    _nullableNestedListHash(hands),
+    _nullableNestedListHash(gates),
+    Object.hashAll(pieces),
+    Object.hashAll(checks),
+  );
+
   BishopState copyWith({
     List<SquareContent>? board,
     Move? move,
@@ -244,3 +292,33 @@ class const BishopState({
   BishopState transform([Colour? player]) =>
       meta?.variant.transformState(this, player) ?? this;
 }
+
+bool _listEquals<T>(List<T> a, List<T> b) {
+  if (identical(a, b)) return true;
+  if (a.length != b.length) return false;
+  for (int i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) return false;
+  }
+  return true;
+}
+
+bool _nestedListEquals<T>(List<List<T>> a, List<List<T>> b) {
+  if (identical(a, b)) return true;
+  if (a.length != b.length) return false;
+  for (int i = 0; i < a.length; i++) {
+    if (!_listEquals(a[i], b[i])) return false;
+  }
+  return true;
+}
+
+bool _nullableNestedListEquals<T>(List<List<T>>? a, List<List<T>>? b) {
+  if (identical(a, b)) return true;
+  if (a == null || b == null) return false;
+  return _nestedListEquals(a, b);
+}
+
+int _nestedListHash<T>(List<List<T>> lists) =>
+    Object.hashAll(lists.map(Object.hashAll));
+
+int? _nullableNestedListHash<T>(List<List<T>>? lists) =>
+    lists == null ? null : _nestedListHash(lists);
