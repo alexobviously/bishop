@@ -147,10 +147,9 @@ class Game {
     }
     PassMove m = const PassMove();
     if (legal) {
-      bool valid = makeMove(m, false);
-      if (lostBy(colour, ignoreSoftResults: true) || kingAttacked(colour)) {
-        valid = false;
-      }
+      if (!makeMove(m, false)) return null;
+      final valid =
+          !lostBy(colour, ignoreSoftResults: true) && !kingAttacked(colour);
       undo();
       return valid ? m : null;
     }
@@ -165,10 +164,11 @@ class Game {
     if (legal) {
       List<Move> remove = [];
       for (Move m in drops) {
-        bool valid = makeMove(m, false);
-        if (!valid ||
-            lostBy(colour, ignoreSoftResults: true) ||
-            kingAttacked(colour)) {
+        if (!makeMove(m, false)) {
+          remove.add(m);
+          continue;
+        }
+        if (lostBy(colour, ignoreSoftResults: true) || kingAttacked(colour)) {
           remove.add(m);
         }
         undo();
@@ -525,10 +525,11 @@ class Game {
     if (options.legal) {
       List<Move> remove = [];
       for (Move m in moves) {
-        bool valid = makeMove(m, false);
-        if (!valid ||
-            lostBy(colour, ignoreSoftResults: true) ||
-            kingAttacked(colour)) {
+        if (!makeMove(m, false)) {
+          remove.add(m);
+          continue;
+        }
+        if (lostBy(colour, ignoreSoftResults: true) || kingAttacked(colour)) {
           remove.add(m);
         } else if (options.onlyOne) {
           undo();

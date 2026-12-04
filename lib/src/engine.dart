@@ -171,7 +171,7 @@ class Engine({
     for (int depth = 1; depth < maxDepth; depth++) {
       if (debug > 0) print('----- DEPTH $depth -----');
       for (Move m in moves) {
-        game.makeMove(m, false);
+        if (!game.makeMove(m, false)) continue;
         int eval = -negamax(
           depth,
           -Bishop.mateUpper,
@@ -292,7 +292,7 @@ class Engine({
     Move? bestMove;
 
     for (Move m in moves) {
-      game.makeMove(m, false);
+      if (!game.makeMove(m, false)) continue;
       int v = -negamax(
         depth - 1,
         -beta,
@@ -375,7 +375,7 @@ class Engine({
     moves = orderMoves(moves);
 
     for (Move m in moves) {
-      game.makeMove(m, false);
+      if (!game.makeMove(m, false)) continue;
       int score = -quiescence(-beta, -a, player.opponent, maxQDepth - 1);
       game.undo();
 

@@ -156,7 +156,7 @@ extension GameOutputs on Game {
     List<Move> moves = generateLegalMoves();
     int nodes = 0;
     for (Move m in moves) {
-      makeMove(m, false);
+      if (!makeMove(m, false)) continue;
       if (depth - 1 > 0) {
         int childNodes = perft(depth - 1);
         nodes += childNodes;
