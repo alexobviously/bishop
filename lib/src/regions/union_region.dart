@@ -13,7 +13,7 @@ class const UnionRegion(
       regions.where((e) => e.contains(file, rank)).firstOrNull != null;
 
   @override
-  Set<int> squares(BoardSize size) =>
+  Set<SquareIndex> squares(BoardSize size) =>
       regions.expand((e) => e.squares(size)).toSet();
 
   @override

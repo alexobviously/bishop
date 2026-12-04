@@ -23,7 +23,7 @@ class const XorRegion(
       left.contains(file, rank) ^ right.contains(file, rank);
 
   @override
-  Iterable<int> squares(BoardSize size) {
+  Iterable<SquareIndex> squares(BoardSize size) {
     final l = left.squares(size);
     final r = right.squares(size);
     return l

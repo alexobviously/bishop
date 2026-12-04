@@ -3,10 +3,10 @@ import 'package:test/test.dart';
 
 class _TestCustomMove extends Move {
   @override
-  final int from;
+  final SquareIndex from;
 
   @override
-  final int to;
+  final SquareIndex to;
 
   @override
   final bool gate;
@@ -24,10 +24,10 @@ class _TestCustomMove extends Move {
 
 class _TestOtherCustomMove extends Move {
   @override
-  final int from;
+  final SquareIndex from;
 
   @override
-  final int to;
+  final SquareIndex to;
 
   const _TestOtherCustomMove({
     required this.from,
@@ -38,7 +38,7 @@ class _TestOtherCustomMove extends Move {
 void main() {
   group('Move equality and hashCode', () {
     test('StandardMove value equality and hashCode', () {
-      int sq(int n) => n;
+      SquareIndex sq(int n) => SquareIndex(n);
       PieceKind pk(int n) => PieceKind(n);
       SquareContent sc(PieceKind kind) => SquareContent.make(kind, .black);
       CastlingDirection dir(CastlingDirection d) => d;
@@ -82,7 +82,7 @@ void main() {
     });
 
     test('StandardMove castling and promo fields distinguish moves', () {
-      int sq(int n) => n;
+      SquareIndex sq(int n) => SquareIndex(n);
       PieceKind pk(int n) => PieceKind(n);
 
       final kingside = StandardMove(
@@ -123,7 +123,7 @@ void main() {
     });
 
     test('GatingMove distinguishes dropOnRookSquare, dropPiece, and child', () {
-      int sq(int n) => n;
+      SquareIndex sq(int n) => SquareIndex(n);
       PieceKind pk(int n) => PieceKind(n);
 
       final childA = StandardMove(
@@ -201,7 +201,7 @@ void main() {
     });
 
     test('WrapperMove value equality and symmetry', () {
-      int sq(int n) => n;
+      SquareIndex sq(int n) => SquareIndex(n);
       PieceKind pk(int n) => PieceKind(n);
 
       final child1 = StandardMove(from: sq(1), to: sq(2));
@@ -224,7 +224,7 @@ void main() {
     });
 
     test('DropMove value equality and hashCode', () {
-      int sq(int n) => n;
+      SquareIndex sq(int n) => SquareIndex(n);
       PieceKind pk(int n) => PieceKind(n);
 
       final d1 = DropMove(to: sq(20), piece: pk(3));
@@ -243,7 +243,7 @@ void main() {
     });
 
     test('PassMove and StaticMove value equality and type distinction', () {
-      int sq(int n) => n;
+      SquareIndex sq(int n) => SquareIndex(n);
 
       const p1 = PassMove();
       const p2 = PassMove();
@@ -254,7 +254,7 @@ void main() {
       final s1 = StaticMove(sq(10));
       final s2 = StaticMove(sq(10));
       final s3 = StaticMove(sq(11));
-      final sInvalid = StaticMove(sq(Bishop.invalid));
+      final sInvalid = const StaticMove(Bishop.invalid);
       final stdSame = StandardMove(from: sq(10), to: sq(10));
 
       expect(identical(s1, s2), false);
@@ -268,7 +268,7 @@ void main() {
     });
 
     test('MultiMove value equality compares full move sequence', () {
-      int sq(int n) => n;
+      SquareIndex sq(int n) => SquareIndex(n);
 
       final stepA1 = StandardMove(from: sq(0), to: sq(1));
       final stepA2 = StandardMove(from: sq(1), to: sq(2));
@@ -302,7 +302,7 @@ void main() {
     test(
       'Base Move hashCode distinguishes gate and handDrop without cancellation',
       () {
-        int sq(int n) => n;
+        SquareIndex sq(int n) => SquareIndex(n);
 
         final plain = _TestCustomMove(from: sq(1), to: sq(2));
         final plainCopy = _TestCustomMove(from: sq(1), to: sq(2));

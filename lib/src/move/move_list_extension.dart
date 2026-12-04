@@ -24,10 +24,11 @@ extension MoveListExtension<T extends Move> on Iterable<T> {
       where((e) => e is PassMove).map((e) => e as PassMove).toList();
 
   /// All moves from [square].
-  List<Move> from(int square) => where((e) => e.from == square).toList();
+  List<Move> from(SquareIndex square) =>
+      where((e) => e.from == square).toList();
 
   /// All moves to [square].
-  List<Move> to(int square) => where((e) => e.to == square).toList();
+  List<Move> to(SquareIndex square) => where((e) => e.to == square).toList();
 
   List<String> toAlgebraic(Game g) => map((e) => g.toAlgebraic(e)).toList();
 }

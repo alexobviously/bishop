@@ -70,6 +70,6 @@ class const HideFlagsStateTransformer({
               return e.removeFlags();
             }
             return e;
-          }).toList(),
+          }),
         );
 }

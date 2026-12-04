@@ -407,7 +407,7 @@ class Engine({
       final attackerValue = switch (move) {
         Move(:final from)
             when from >= Bishop.boardStart &&
-                from < game.board.length &&
+                from.value < game.board.length &&
                 game.board[from].kind.value < game.variant.pieces.length =>
           game.variant.pieces[game.board[from].kind.value].value,
         _ => Bishop.defaultPieceValue,

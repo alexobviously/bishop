@@ -14,7 +14,7 @@ class const IntersectRegion(
       regions.where((e) => !e.contains(file, rank)).firstOrNull == null;
 
   @override
-  Set<int> squares(BoardSize size) => regions.fold<Set<int>>(
+  Set<SquareIndex> squares(BoardSize size) => regions.fold<Set<SquareIndex>>(
     regions.first.squares(size).toSet(),
     (a, b) => a.intersection(b.squares(size).toSet()),
   );

@@ -78,7 +78,7 @@ class const RectRegion({
   }
 
   @override
-  Set<int> squares(BoardSize size) {
+  Set<SquareIndex> squares(BoardSize size) {
     int startFile = this.startFile ?? 0;
     int startRank = this.startRank ?? 0;
     int endFile = this.endFile ?? size.maxFile;

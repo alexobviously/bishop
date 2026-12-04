@@ -375,7 +375,7 @@ class const PieceOptimisationData({
   required final bool hasOblique,
 }) {
   /// Determines whether this piece should be excluded from move generation.
-  bool excludePiece(int from, int to, BoardSize size) {
+  bool excludePiece(SquareIndex from, SquareIndex to, BoardSize size) {
     final dirType = size.directionTypeBetween(from, to);
     switch (dirType) {
       case DirectionType.orthogonal:

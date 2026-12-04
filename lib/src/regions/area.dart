@@ -56,7 +56,7 @@ class const Area({
       directions.contains(Direction(file, rank));
 
   @override
-  List<int> squares(BoardSize size) {
+  List<SquareIndex> squares(BoardSize size) {
     List<Direction> dirs = [...directions];
     dirs.removeWhere(
       (e) => e.h < 0 || e.v < 0 || e.h > size.maxFile || e.v > size.maxRank,

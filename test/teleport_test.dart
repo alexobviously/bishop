@@ -100,8 +100,9 @@ void main() {
           final g = Game(variant: v, fen: fen);
           final d1 = g.size.squareNumber('d1');
           final expectedDests = {
-            for (int sq = 0; sq < g.size.numIndices; sq++)
-              if (g.size.onBoard(sq) && sq != d1) sq,
+            for (int i = 0; i < g.size.numIndices; i++)
+              if (g.size.onBoard(SquareIndex(i)) && SquareIndex(i) != d1)
+                SquareIndex(i),
           };
 
           final piecePremoves = g.generatePieceMoves(
@@ -201,8 +202,9 @@ void main() {
         final g = Game(variant: variant);
         final fromSq = g.size.squareNumber(c.sq);
         final expectedDests = {
-          for (int sq = 0; sq < g.size.numIndices; sq++)
-            if (g.size.onBoard(sq) && sq != fromSq) sq,
+          for (int i = 0; i < g.size.numIndices; i++)
+            if (g.size.onBoard(SquareIndex(i)) && SquareIndex(i) != fromSq)
+              SquareIndex(i),
         };
 
         final pieceMoves = g.generatePieceMoves(fromSq, pseudoLegal);

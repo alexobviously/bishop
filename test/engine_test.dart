@@ -141,8 +141,9 @@ void main() {
     int referenceEvaluate(Game game, Colour player) {
       int eval = 0;
       for (int i = 0; i < game.size.numIndices; i++) {
-        if (!game.size.onBoard(i)) continue;
-        final square = game.board[i];
+        final sq = SquareIndex(i);
+        if (!game.size.onBoard(sq)) continue;
+        final square = game.board[sq];
         if (square.isNotEmpty) {
           final colour = square.colour;
           final type = square.kind;

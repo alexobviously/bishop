@@ -7,7 +7,7 @@ class const MoveGenParams({
   required final bool legal,
   final bool ignorePieces = false,
   final PieceKind? pieceType,
-  final int? onlySquare,
+  final SquareIndex? onlySquare,
   final bool onlyOne = false,
 }) {
   bool get onlyPiece => pieceType != null;
@@ -49,14 +49,15 @@ class const MoveGenParams({
     legal: false,
     pieceType: pieceType,
   );
-  factory squareAttacks(int square, [bool onlyOne = true]) => MoveGenParams(
-    captures: true,
-    quiet: false,
-    castling: false,
-    legal: false,
-    onlySquare: square,
-    onlyOne: onlyOne,
-  );
+  factory squareAttacks(SquareIndex square, [bool onlyOne = true]) =>
+      MoveGenParams(
+        captures: true,
+        quiet: false,
+        castling: false,
+        legal: false,
+        onlySquare: square,
+        onlyOne: onlyOne,
+      );
   static const premoves = MoveGenParams(
     captures: true,
     quiet: true,

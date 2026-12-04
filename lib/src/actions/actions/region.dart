@@ -83,7 +83,7 @@ class ActionFillRegionEnding extends Action {
             return [];
           }
           final squares = trigger.size.squaresForRegion(region);
-          for (int sq in squares) {
+          for (final sq in squares) {
             if (trigger.board[sq].isEmpty ||
                 trigger.board[sq].colour != trigger.piece.colour) {
               return [];

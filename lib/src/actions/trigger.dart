@@ -34,7 +34,7 @@ class const ActionTrigger({
   );
 
   BoardSize get size => variant.boardSize;
-  List<SquareContent> get board => state.board;
+  Board get board => state.board;
 
   /// Retrieves the value of the custom state variable [i].
   int getCustomState(int i) =>

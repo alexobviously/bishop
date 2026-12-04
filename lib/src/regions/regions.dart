@@ -14,7 +14,7 @@ part 'xor_region.dart';
 
 abstract class const Region() {
   bool contains(int file, int rank);
-  Iterable<int> squares(BoardSize size);
+  Iterable<SquareIndex> squares(BoardSize size);
   Region translate(int x, int y);
 }
 

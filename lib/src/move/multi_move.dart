@@ -6,10 +6,10 @@ class const MultiMove({
   required final List<Move> moves,
 }) extends Move {
   @override
-  int get from => moves.first.from;
+  SquareIndex get from => moves.first.from;
 
   @override
-  int get to => moves.last.to;
+  SquareIndex get to => moves.last.to;
 
   @override
   bool operator ==(Object other) {

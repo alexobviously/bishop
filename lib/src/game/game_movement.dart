@@ -113,7 +113,7 @@ extension GameMovement on Game {
     BishopState? newState = makeStandardMove(state, move.child);
     if (newState == null) return null;
 
-    List<SquareContent> board = [...newState.board];
+    Board board = newState.board.copy();
     List<Hand> gates = List.generate(
       newState.gates!.length,
       (i) => List.from(newState.gates![i]),
@@ -136,7 +136,7 @@ extension GameMovement on Game {
       initialState: true,
     );
     board[dropSquare] = dropPiece;
-    hash ^= zobrist.table[dropSquare][dropPiece.piece.value];
+    hash ^= zobrist.table[dropSquare.value][dropPiece.piece.value];
 
     return newState.copyWith(
       board: board,
@@ -153,7 +153,7 @@ extension GameMovement on Game {
         ? state.board[move.from]
         : Bishop.empty;
 
-    List<SquareContent> board = [...state.board];
+    Board board = state.board.copy();
     if ((move.from != Bishop.hand && !size.onBoard(move.from)) ||
         !size.onBoard(move.to)) {
       return null;
@@ -182,7 +182,7 @@ extension GameMovement on Game {
     final colour = turn;
     // Remove the moved piece, if this piece came from on the board.
     if (move.from >= Bishop.boardStart) {
-      hash ^= zobrist.table[move.from][fromSq.piece.value];
+      hash ^= zobrist.table[move.from.value][fromSq.piece.value];
       if (move.promotion) {
         pieces[fromSq.piece.value]--;
       }
@@ -208,7 +208,7 @@ extension GameMovement on Game {
     // Remove captured piece from hash and pieces list
     if (move.capture && !move.enPassant) {
       final p = board[move.to].piece;
-      hash ^= zobrist.table[move.to][p.value];
+      hash ^= zobrist.table[move.to.value][p.value];
       pieces[p.value]--;
     }
 
@@ -217,7 +217,7 @@ extension GameMovement on Game {
       final putPiece = move.from >= Bishop.boardStart
           ? fromSq.setInitialState(false)
           : SquareContent.make(move.dropPiece!, colour);
-      hash ^= zobrist.table[move.to][putPiece.piece.value];
+      hash ^= zobrist.table[move.to.value][putPiece.piece.value];
       board[move.to] = putPiece;
       // note that it's possible to have a drop move without hands (e.g. duck chess)
       if (move.from == Bishop.hand) hands?[colour].remove(move.dropPiece!);
@@ -228,7 +228,7 @@ extension GameMovement on Game {
         state.turn,
         internalType: fromSq.kind,
       );
-      hash ^= zobrist.table[move.to][board[move.to].piece.value];
+      hash ^= zobrist.table[move.to.value][board[move.to].piece.value];
       pieces[board[move.to].piece.value]++;
     }
     // Manage halfmove counter
@@ -240,31 +240,31 @@ extension GameMovement on Game {
     }
 
     CastlingRights castlingRights = state.castlingRights;
-    List<int> royalSquares = List.from(state.royalSquares);
-    List<int> castlingSquares = List.from(state.castlingSquares);
+    List<SquareIndex> royalSquares = List.from(state.royalSquares);
+    List<SquareIndex> castlingSquares = List.from(state.castlingSquares);
 
     if (move.enPassant) {
       // Remove the captured ep piece
-      int captureSq =
+      final captureSq =
           state.move?.to ??
           (move.to + Bishop.playerDirection[colour.opponent] * size.north);
-      hash ^= zobrist.table[captureSq][board[captureSq].piece.value];
+      hash ^= zobrist.table[captureSq.value][board[captureSq].piece.value];
       pieces[board[captureSq].piece.value]--;
       board[captureSq] = .empty;
     }
 
-    int? epSquare;
+    SquareIndex? epSquare;
     if (move.setEnPassant) {
       // Set the new ep square
-      int dir = (move.to - move.from) ~/ 2;
+      int dir = move.from.deltaTo(move.to) ~/ 2;
       epSquare = move.from + dir;
-      hash ^= zobrist.table[epSquare][Zobrist.meta];
+      hash ^= zobrist.table[epSquare.value][Zobrist.meta];
     } else {
       epSquare = null;
     }
     if (state.epSquare != null) {
       // XOR the old ep square away from the hash
-      hash ^= zobrist.table[state.epSquare!][Zobrist.meta];
+      hash ^= zobrist.table[state.epSquare!.value][Zobrist.meta];
     }
 
     if (move.castling) {
@@ -278,13 +278,13 @@ extension GameMovement on Game {
         .kingside => castlingFile - 1,
         .queenside => castlingFile + 1,
       };
-      int rookSq = size.square(rookFile, fromRank);
-      int castlingSq = size.square(castlingFile, fromRank);
+      final rookSq = size.square(rookFile, fromRank);
+      final castlingSq = size.square(castlingFile, fromRank);
       final rook = board[move.castlingPieceSquare!];
-      hash ^= zobrist.table[move.castlingPieceSquare!][rook.piece.value];
+      hash ^= zobrist.table[move.castlingPieceSquare!.value][rook.piece.value];
       board[move.castlingPieceSquare!] = .empty;
-      hash ^= zobrist.table[castlingSq][fromSq.piece.value];
-      hash ^= zobrist.table[rookSq][rook.piece.value];
+      hash ^= zobrist.table[castlingSq.value][fromSq.piece.value];
+      hash ^= zobrist.table[rookSq.value][rook.piece.value];
       board[castlingSq] = fromSq.setInitialState(false);
       board[rookSq] = rook;
       castlingRights = castlingRights.remove(colour);

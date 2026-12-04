@@ -22,7 +22,12 @@ abstract class const MoveDefinition({
   bool get capture => modality == Modality.both || modality == Modality.capture;
 
   /// Used to rapidly exclude moves in cases where we're looking for attacks.
-  bool excludeMove(int from, int to, int dirMult, BoardSize size) => false;
+  bool excludeMove(
+    SquareIndex from,
+    SquareIndex to,
+    int dirMult,
+    BoardSize size,
+  ) => false;
 }
 
 class const TeleportMoveDefinition({
@@ -130,7 +135,12 @@ class const StandardMoveDefinition({
   }
 
   @override
-  bool excludeMove(int from, int to, int dirMult, BoardSize size) {
+  bool excludeMove(
+    SquareIndex from,
+    SquareIndex to,
+    int dirMult,
+    BoardSize size,
+  ) {
     if (!slider) {
       return from + (normalised * dirMult) != to;
     }
@@ -139,7 +149,7 @@ class const StandardMoveDefinition({
     if (n == 0) return from == to; // idk could happen
     // There might be optimisations for limited sliders that
     // could go here, but this is pretty fast.
-    return (to - from) % n != 0;
+    return from.deltaTo(to) % n != 0;
   }
 
   @override

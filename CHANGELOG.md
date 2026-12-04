@@ -1,3 +1,7 @@
+### 2.0.1
+- BREAKING: Replaced raw int board square indices and `List<SquareContent>` boards with zero-cost `SquareIndex` and `Board` extension types for compile-time safety (especially when interoperating with UI layouts).
+- Added `BoardSize.denseIndex()` and `BoardSize.fromDenseIndex()` for converting between Bishop's 0x88 `SquareIndex` representation and dense `0..numSquares - 1` grid indices.
+
 ### 2.0.0
 - Upgraded to Dart SDK 3.13.4, modernised code somewhat (still in progress), added a bunch of lints.
 - BREAKING: Migrated core board/piece/player primitives to extension types: `SquareContent`, `Piece`, `PieceKind`, and `Colour` (#104, #105, #110). This provides a ton of type safety, and I fixed a bunch of bugs in the process that were caused by ambiguous `int` usage (e.g. using a piece kind as if it was a full square content representation).

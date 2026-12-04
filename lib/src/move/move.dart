@@ -11,10 +11,10 @@ part 'wrapper_move.dart';
 
 abstract class const Move() {
   /// The board location this move starts at.
-  int get from;
+  SquareIndex get from;
 
   /// The board location this move ends at.
-  int get to;
+  SquareIndex get to;
 
   /// The piece (including colour and flags) that is being captured, if one is.
   SquareContent? get capturedPiece => null;

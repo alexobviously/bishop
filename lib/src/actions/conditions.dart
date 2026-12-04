@@ -91,15 +91,15 @@ abstract class Conditions {
   static ActionCondition get royalsNotFacing => (ActionTrigger trigger) {
     final state = trigger.state;
     final size = trigger.variant.boardSize;
-    int whiteSq = state.royalSquares[Bishop.white];
-    int blackSq = state.royalSquares[Bishop.black];
+    final whiteSq = state.royalSquares[Bishop.white];
+    final blackSq = state.royalSquares[Bishop.black];
     if (!size.squaresOnSameFile(whiteSq, blackSq)) {
       return false;
     }
-    int start = min(whiteSq, blackSq);
-    int end = max(whiteSq, blackSq);
+    int start = min(whiteSq.value, blackSq.value);
+    int end = max(whiteSq.value, blackSq.value);
     for (int i = start + size.north; i < end; i += size.north) {
-      if (state.board[i].isNotEmpty) return false;
+      if (state.board[SquareIndex(i)].isNotEmpty) return false;
     }
     return true;
   };

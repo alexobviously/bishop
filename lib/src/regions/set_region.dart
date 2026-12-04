@@ -14,7 +14,7 @@ class const DirectionSetRegion(
       directions.contains(Direction(file, rank));
 
   @override
-  Iterable<int> squares(BoardSize size) =>
+  Iterable<SquareIndex> squares(BoardSize size) =>
       directions.map((e) => size.square(e.h, e.v));
 
   @override

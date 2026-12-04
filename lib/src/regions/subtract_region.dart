@@ -22,7 +22,7 @@ class const SubtractRegion(
       positive.contains(file, rank) && !negative.contains(file, rank);
 
   @override
-  Iterable<int> squares(BoardSize size) => positive
+  Iterable<SquareIndex> squares(BoardSize size) => positive
       .squares(size)
       .where(
         (e) => !negative.contains(size.file(e), size.rank(e)),

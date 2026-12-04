@@ -22,10 +22,16 @@ class const MaskedState({
   super.result,
   super.hash = 0,
 }) extends BishopState {
-  Iterable<int> get visibleSquares =>
-      mask.asMap().entries.where((e) => e.value > 0).map((e) => e.key);
-  Iterable<int> get invisibleSquares =>
-      mask.asMap().entries.where((e) => e.value < 1).map((e) => e.key);
+  Iterable<SquareIndex> get visibleSquares => mask
+      .asMap()
+      .entries
+      .where((e) => e.value > 0)
+      .map((e) => SquareIndex(e.key));
+  Iterable<SquareIndex> get invisibleSquares => mask
+      .asMap()
+      .entries
+      .where((e) => e.value < 1)
+      .map((e) => SquareIndex(e.key));
 
   factory mask({
     required List<int> mask,
@@ -58,7 +64,7 @@ class const MaskedState({
   factory fromBishopState(
     BishopState state,
     List<int> mask, {
-    List<SquareContent>? board,
+    Board? board,
     List<Hand>? hands,
     List<Hand>? gates,
     List<int>? pieces,
@@ -88,16 +94,16 @@ class const MaskedState({
   @override
   MaskedState copyWith({
     List<int>? mask,
-    List<SquareContent>? board,
+    Board? board,
     Move? move,
     StateMeta? meta,
     Colour? turn,
     int? halfMoves,
     int? fullMoves,
     CastlingRights? castlingRights,
-    int? epSquare,
-    List<int>? royalSquares,
-    List<int>? castlingSquares,
+    SquareIndex? epSquare,
+    List<SquareIndex>? royalSquares,
+    List<SquareIndex>? castlingSquares,
     List<List<int>>? virginFiles,
     List<Hand>? hands,
     List<Hand>? gates,

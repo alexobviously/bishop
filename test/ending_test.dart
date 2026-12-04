@@ -183,12 +183,18 @@ void main() {
     );
 
     test('DrawnGameEnteredRegion and DrawnGameExitedRegion use Colour', () {
-      const entered = DrawnGameEnteredRegion(player: .white, square: 0);
+      const entered = DrawnGameEnteredRegion(
+        player: .white,
+        square: SquareIndex(0),
+      );
       final Colour enteredPlayer = entered.player;
       expect(enteredPlayer, Colour.white);
       expect(entered.readable, 'Drawn by White entering region');
 
-      const exited = DrawnGameExitedRegion(player: .black, square: 7);
+      const exited = DrawnGameExitedRegion(
+        player: .black,
+        square: SquareIndex(7),
+      );
       final Colour exitedPlayer = exited.player;
       expect(exitedPlayer, Colour.black);
       expect(exited.readable, 'Drawn by Black exiting region');

@@ -5,13 +5,13 @@ part of 'move.dart';
 /// for use in games that have a special move that doesn't move a piece, with
 /// its own move processor.
 class const StaticMove(
-  final int square,
+  final SquareIndex square,
 ) extends Move {
   @override
-  int get from => square;
+  SquareIndex get from => square;
 
   @override
-  int get to => square;
+  SquareIndex get to => square;
 
   String algebraic({BoardSize size = BoardSize.standard}) {
     String fromStr = size.squareName(from);

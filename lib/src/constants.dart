@@ -24,9 +24,9 @@ class Bishop {
   static const Colour neutralHostile = .neutralHostile;
   static const Colour neutralPassive = .neutralPassive;
 
-  static const int boardStart = 0;
-  static const int invalid = -1;
-  static const int hand = -2;
+  static const SquareIndex boardStart = .boardStart;
+  static const SquareIndex invalid = .invalid;
+  static const SquareIndex hand = .hand;
   static const SquareContent empty = .empty;
   static const defaultSeed = 7363661891;
 
@@ -108,32 +108,34 @@ class Bishop {
   };
 
   /// Gets the file for [square], according to [size].
-  static int file(int square, [BoardSize size = BoardSize.standard]) =>
+  static int file(SquareIndex square, [BoardSize size = BoardSize.standard]) =>
       size.file(square);
 
   /// Gets the rank for [square], according to [size].
-  static int rank(int square, [BoardSize size = BoardSize.standard]) =>
+  static int rank(SquareIndex square, [BoardSize size = BoardSize.standard]) =>
       size.rank(square);
 
   /// Returns the square index at [file] and [rank], according to [size].
-  static int square(
+  static SquareIndex square(
     int file,
     int rank, [
     BoardSize size = BoardSize.standard,
   ]) => size.square(file, rank);
 
   /// Determines whether a square is on the board.
-  static bool onBoard(int square, [BoardSize size = const BoardSize(8, 8)]) =>
-      size.onBoard(square);
+  static bool onBoard(
+    SquareIndex square, [
+    BoardSize size = const BoardSize(8, 8),
+  ]) => size.onBoard(square);
 
   /// Returns the name for a square, according to chess conventions, e.g. c6, b1.
   static String squareName(
-    int square, [
+    SquareIndex square, [
     BoardSize size = const BoardSize(8, 8),
   ]) => size.squareName(square);
 
   /// Returns the square id for a square with [name].
-  static int squareNumber(
+  static SquareIndex squareNumber(
     String name, [
     BoardSize size = const BoardSize(8, 8),
   ]) => size.squareNumber(name);
@@ -293,7 +295,7 @@ class MoveParams {
 }
 
 class PieceMoveParams extends MoveParams {
-  final int from;
+  final SquareIndex from;
   final MoveDefinition moveDefinition;
 
   SquareContent get piece => state.board[from];

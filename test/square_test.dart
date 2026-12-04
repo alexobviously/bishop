@@ -81,4 +81,62 @@ void main() {
     expect(x.hasFlag(3), true);
     expect(x.removeFlags().flags, 0);
   });
+
+  group('SquareIndex and Board', () {
+    test('SquareIndex sentinels, operators, and comparisons', () {
+      expect(SquareIndex.invalid.isInvalid, isTrue);
+      expect(SquareIndex.invalid.isValid, isFalse);
+      expect(SquareIndex.hand.isHand, isTrue);
+      expect(SquareIndex.boardStart.isOnBoardRange, isTrue);
+      expect(SquareIndex.hand.isOnBoardRange, isFalse);
+
+      const a = SquareIndex(16);
+      const b = SquareIndex(32);
+      expect(a + 16, b);
+      expect(b - 16, a);
+      expect(a.deltaTo(b), 16);
+      expect(b.deltaTo(a), -16);
+      expect(a < b, isTrue);
+      expect(b > a, isTrue);
+      expect(a <= a, isTrue);
+      expect(a >= a, isTrue);
+    });
+
+    test('Board indexing, copy, and map', () {
+      final board = Board.filled(4);
+      final piece = SquareContent.make(const PieceKind(1), .white);
+      board[const SquareIndex(2)] = piece;
+      expect(board.length, 4);
+      expect(board[const SquareIndex(2)], piece);
+      expect(board[const SquareIndex(0)], SquareContent.empty);
+
+      final copied = board.copy();
+      copied[const SquareIndex(2)] = SquareContent.empty;
+      expect(board[const SquareIndex(2)], piece);
+      expect(copied[const SquareIndex(2)], SquareContent.empty);
+
+      final flipped = board.map((c) => c.isEmpty ? c : c.flipColour());
+      expect(flipped[const SquareIndex(2)].colour, Colour.black);
+    });
+
+    test('BoardSize.denseIndex and fromDenseIndex round-trip', () {
+      for (final size in const [
+        BoardSize.standard,
+        BoardSize.mini,
+        BoardSize.xiangqi,
+        BoardSize(10, 8),
+      ]) {
+        for (int dense = 0; dense < size.numSquares; dense++) {
+          final sq = size.fromDenseIndex(dense);
+          expect(size.onBoard(sq), isTrue);
+          expect(size.denseIndex(sq), dense);
+        }
+        expect(size.denseIndex(size.square(0, size.maxRank)), 0);
+        expect(
+          size.denseIndex(size.square(size.maxFile, 0)),
+          size.numSquares - 1,
+        );
+      }
+    });
+  });
 }

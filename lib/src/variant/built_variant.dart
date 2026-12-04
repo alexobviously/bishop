@@ -161,23 +161,19 @@ class const BuiltVariant({
       ),
       promoMap: promoMap,
       royalPiece: PieceKind(pieces.indexWhere((p) => p.type.royal)),
-      epPiece: PieceKind(
-        data.enPassant
-            ? pieces.indexWhere((p) => p.type.enPassantable)
-            : Bishop.invalid,
-      ),
-      castlingPiece: PieceKind(
-        data.castling
-            ? pieces.indexWhere((p) => p.type.castling)
-            : Bishop.invalid,
-      ),
-      rookPiece: PieceKind(
-        data.castling
-            ? pieces.indexWhere(
+      epPiece: data.enPassant
+          ? PieceKind(pieces.indexWhere((p) => p.type.enPassantable))
+          : .invalid,
+      castlingPiece: data.castling
+          ? PieceKind(pieces.indexWhere((p) => p.type.castling))
+          : .invalid,
+      rookPiece: data.castling
+          ? PieceKind(
+              pieces.indexWhere(
                 (p) => p.symbol == data.castlingOptions.rookPiece,
-              )
-            : Bishop.invalid,
-      ),
+              ),
+            )
+          : .invalid,
       materialConditions: data.materialConditions.convert(pieces),
       regions: data.regions.map((k, v) => MapEntry(k, v.build(data.boardSize))),
       winRegions: winRegions,
@@ -209,7 +205,7 @@ class const BuiltVariant({
 
   factory standard() => BuiltVariant.fromData(Variant.standard());
 
-  PieceType pieceType(Piece piece, [int? square]) {
+  PieceType pieceType(Piece piece, [SquareIndex? square]) {
     // TODO: make this more efficient by building some of these values in advance
     final pd = pieces[piece.kind.value];
     if (square == null ||
@@ -240,7 +236,7 @@ class const BuiltVariant({
 
   /// For use with restricted movement regions - determines whether it is
   /// allowed for [piece] to move to [square].
-  bool allowMovement(Piece piece, int square) {
+  bool allowMovement(Piece piece, SquareIndex square) {
     final pd = pieces[piece.kind.value];
     if (regions.isEmpty || pd.type.regionEffects.isEmpty) {
       return true;
@@ -259,7 +255,7 @@ class const BuiltVariant({
 
   /// Determins whether [piece] (including colour) is in one of its win
   /// regions, if it has any.
-  bool inWinRegion(Piece piece, int square) {
+  bool inWinRegion(Piece piece, SquareIndex square) {
     if (!pieceHasWinRegions(piece)) return false;
 
     for (String r in winRegions[piece]!) {
@@ -476,7 +472,7 @@ class const BuiltVariant({
 
   bool canFirstMove({
     required BishopState state,
-    required int from,
+    required SquareIndex from,
     required Colour colour,
     required MoveDefinition moveDefinition,
   }) =>

@@ -99,6 +99,52 @@ extension type const Piece(int value) {
   Piece flipColour() => Piece(value ^ 1);
 }
 
+/// A 0x88-style board square index (or sentinel such as [hand] or [invalid]).
+extension type const SquareIndex(int value) {
+  static const boardStart = SquareIndex(0);
+  static const invalid = SquareIndex(-1);
+  static const hand = SquareIndex(-2);
+
+  bool get isInvalid => value == invalid.value;
+  bool get isValid => value != invalid.value;
+  bool get isHand => value == hand.value;
+  bool get isOnBoardRange => value >= boardStart.value;
+
+  SquareIndex operator +(int offset) => SquareIndex(value + offset);
+  SquareIndex operator -(int offset) => SquareIndex(value - offset);
+
+  /// Signed index delta (`other.value - value`).
+  int deltaTo(SquareIndex other) => other.value - value;
+
+  bool operator <(SquareIndex other) => value < other.value;
+  bool operator <=(SquareIndex other) => value <= other.value;
+  bool operator >(SquareIndex other) => value > other.value;
+  bool operator >=(SquareIndex other) => value >= other.value;
+}
+
+/// A 0x88-style board backed by a `List<SquareContent>`, indexed by [SquareIndex].
+extension type const Board(List<SquareContent> squares) {
+  factory filled(int length, [SquareContent fill = .empty]) =>
+      Board(List<SquareContent>.filled(length, fill));
+
+  factory generate(
+    int length,
+    SquareContent Function(SquareIndex index) generator,
+  ) => Board(
+    List<SquareContent>.generate(length, (i) => generator(SquareIndex(i))),
+  );
+
+  int get length => squares.length;
+  SquareContent operator [](SquareIndex index) => squares[index.value];
+  void operator []=(SquareIndex index, SquareContent content) =>
+      squares[index.value] = content;
+
+  Board copy() => Board([...squares]);
+
+  Board map(SquareContent Function(SquareContent content) f) =>
+      Board(squares.map(f).toList());
+}
+
 int makeFlags(List<int> flags) => flags.fold<int>(0, (p, e) => p + (1 << e));
 
 String fileSymbol(int file) => String.fromCharCode(Bishop.asciiA + file);
