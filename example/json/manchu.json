@@ -1,7 +1,7 @@
 {
  "name": "Manchu",
  "description": "An asymmetric variant of Xiangqi, where red exchanges most oftheir pieces for one very powerful piece.",
- "bishopVersion": "1.4.3",
+ "bishopVersion": "2.0.0",
  "boardSize": "9x10",
  "pieceTypes": {
   "K": {

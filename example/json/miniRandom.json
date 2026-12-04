@@ -1,7 +1,7 @@
 {
  "name": "Mini Random",
  "description": "",
- "bishopVersion": "1.4.3",
+ "bishopVersion": "2.0.0",
  "boardSize": "6x6",
  "pieceTypes": {
   "P": {

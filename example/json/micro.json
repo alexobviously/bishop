@@ -1,7 +1,7 @@
 {
  "name": "Micro Chess",
  "description": "",
- "bishopVersion": "1.4.3",
+ "bishopVersion": "2.0.0",
  "boardSize": "5x5",
  "pieceTypes": {
   "P": {

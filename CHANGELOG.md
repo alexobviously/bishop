@@ -1,19 +1,20 @@
 ### 2.0.0
 - Upgraded to Dart SDK 3.13.4, modernised code somewhat (still in progress), added a bunch of lints.
-- BREAKING: Migrated core board/piece/player primitives to extension types: `SquareContent`, `Piece` and `PieceKind`. This provides a ton of type safety, and I fixed a bunch of bugs in the process that were caused by ambiguous `int` usage (e.g. using a piece kind as if it was a full square content representation).
-- BREAKING: `CastlingRights` is now an extension type and the implementation details have changed a bit (for the better!).
-- BREAKING: Removed `firstWhereOrNull` extension in favour of `dart:`core`'s `.where(...).firstOrNull` (#109).
-- Fixed a class of issues where queen side castling rights could be calculated incorrectly (#85, #95).
-- Fixed parsing PGNs without a space between the move number and the move (e.g. `1.d4` instead of `1. d4`), as found in e.g. PGN Mentor format (#76).
-- Fixed `Game.pgn()` ignoring `includeResult` and computing `firstMove` incorrectly when starting from a black-to-move FEN (#111).
-- Fixed `BoardSize.hashCode` operator precedence and `BoardSize.isValidSquareName()` accepting out-of-bounds square names (#106).
-- Fixed `EffectModifySquare` corrupting Zobrist hashes when clearing a square (#107).
-- Fixed `generateTeleportMoves()` checking origin square bounds instead of destination square bounds (#108).
-- Fixed `Betza.parse()` only parsing single-digit ranges (now supports multi-digit ranges like W10) (#112).
-- Made PGN parser discard variations, NAGs (!!, !?, etc) and annotations _for now_. This allows more complex PGNs to be parsed, even though we don't support those things yet (#73, #100).
+- BREAKING: Migrated core board/piece/player primitives to extension types: `SquareContent`, `Piece`, `PieceKind`, and `Colour` (#104, #105, #110). This provides a ton of type safety, and I fixed a bunch of bugs in the process that were caused by ambiguous `int` usage (e.g. using a piece kind as if it was a full square content representation).
+- BREAKING: `CastlingRights` is now an extension type and the implementation details have changed a bit (for the better!) (#103).
+- BREAKING: Removed `firstWhereOrNull` extension in favour of `dart:core`'s `.where(...).firstOrNull` (#109).
+- Added value equality (`==` and `hashCode`) for `BishopState`, `MaskedState`, and `GameResult` (#61, #117), and fixed `Move` equality/hashing bugs (including `GatingMove.dropOnRookSquare` and `StandardMove` castling/promo fields) (#119).
 - Major improvements to the built-in engine to make it a bit more useful: MVV-LVA ordering, quiescence search, transposition tables, killer move heuristic, O(pieceTypes) material evaluation, and elimination of redundant move generation (~40-50x faster in benchmarks) (#93, #94, #97, #113).
 - Added `Game.hasLegalMoves` and `MoveGenParams.normalOnlyOne` for faster checkmate/stalemate detection (#113).
 - Added Makruk (base version, without counting rules) (#101).
+- PGN improvements: parse moves without a space after the move number (e.g. `1.d4`) (#76, #99), discard variations/NAGs/annotations _for now_ so more complex PGNs can be parsed (#73, #100), and fix `Game.pgn()` `includeResult` and black-to-move `firstMove` (#111).
+- Castling fixes: fixed queenside castling rights calculation (#85, #95), king captures not stripping opponent rook castling rights, and Chess960 castling Zobrist double-XOR (#116).
+- Zobrist fixes: fixed `EffectModifySquare` corrupting hashes when clearing a square (#107) and `castling`/`turn` table row collisions (#114).
+- Fixed `makeMove()` / `undo()` asymmetry so rejected moves never leave invalid states on `history` or corrupt Zobrist hash counts (#118).
+- Fixed `makeGatingMove()` removing the gated piece from `gates` twice in flex and fixed gating modes (#115).
+- Fixed `BoardSize.hashCode` operator precedence and `BoardSize.isValidSquareName()` accepting out-of-bounds square names (#106).
+- Fixed `generateTeleportMoves()` checking origin square bounds instead of destination square bounds (#108).
+- Fixed `Betza.parse()` only parsing single-digit ranges (now supports multi-digit ranges like `W10`) (#112).
 
 ### 1.4.4
 - Fixed Chess960 short castling in the case where the king is on B and rook is on C.

@@ -1,7 +1,7 @@
 {
  "name": "Omega Chess",
  "description": "",
- "bishopVersion": "1.4.3",
+ "bishopVersion": "2.0.0",
  "boardSize": "12x12",
  "pieceTypes": {
   "P": {

@@ -115,7 +115,7 @@ class MiscVariants {
       startRank: Bishop.rank2,
       endRank: Bishop.rank5,
     );
-    return .standard().copyWith(
+    return Variant(
       name: 'Dart',
       boardSize: const BoardSize(6, 6),
       startPosition: 'knrppp/nbp3/rp3P/p3PR/3PBN/PPPRNK[XXXxxx] w - - 0 1',

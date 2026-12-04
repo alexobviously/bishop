@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -e
+
+# Regenerates JSON exports for all built-in variants (or specific named variants)
+# into example/json/.
+#
+# Usage:
+#   bin/export_variants                   # Export all built-in variants
+#   bin/export_variants chess makruk      # Export specific variants
+
+ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT_DIR/example"
+
+exec dart run json.dart export "$@"

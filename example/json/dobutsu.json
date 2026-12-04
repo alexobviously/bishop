@@ -1,7 +1,7 @@
 {
  "name": "Dobutsu Shogi",
  "description": "A simple Shogi variant aimed at children.",
- "bishopVersion": "1.4.3",
+ "bishopVersion": "2.0.0",
  "boardSize": "3x4",
  "pieceTypes": {
   "L": {

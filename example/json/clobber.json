@@ -1,7 +1,7 @@
 {
  "name": "Clobber",
  "description": "",
- "bishopVersion": "1.4.3",
+ "bishopVersion": "2.0.0",
  "boardSize": "5x6",
  "pieceTypes": {"P": {"betza": "cW"}},
  "castlingOptions": {"enabled": false},

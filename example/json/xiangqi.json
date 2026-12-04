@@ -1,7 +1,7 @@
 {
  "name": "Xiangqi",
  "description": "",
- "bishopVersion": "1.4.3",
+ "bishopVersion": "2.0.0",
  "boardSize": "9x10",
  "pieceTypes": {
   "K": {

@@ -1,7 +1,7 @@
 {
  "name": "Nightrider Chess",
  "description": "",
- "bishopVersion": "1.4.3",
+ "bishopVersion": "2.0.0",
  "boardSize": "8x8",
  "pieceTypes": {
   "P": {
