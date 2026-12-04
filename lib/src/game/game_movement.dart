@@ -59,6 +59,8 @@ extension GameMovement on Game {
       );
     }
 
+    if (newState.invalidMove) return false;
+
     final moveMeta = generateMeta
         ? MoveMeta(
             algebraic: toAlgebraic(move),
@@ -83,7 +85,6 @@ extension GameMovement on Game {
         ),
       );
     }
-    if (newState.invalidMove) return false;
 
     // kind of messy doing it like this, but inCheck depends on the current state
     // maybe that's a case for refactoring some methods into State?
@@ -98,6 +99,7 @@ extension GameMovement on Game {
           );
         }
         if (variant.forbidChecks) {
+          history.removeLast();
           return false;
         }
       }

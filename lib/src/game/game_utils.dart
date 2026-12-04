@@ -6,7 +6,7 @@ extension GameUtils on Game {
     List<Move> moves = generateLegalMoves();
     Map<String, int> perfts = {};
     for (Move m in moves) {
-      makeMove(m, false);
+      if (!makeMove(m, false)) continue;
       perfts[toAlgebraic(m)] = perft(depth - 1);
       undo();
     }
