@@ -552,4 +552,95 @@ void main() {
       }
     });
   });
+
+  group('Engine custom evaluation', () {
+    test(
+      'custom evaluator callback controls move selection with correct sign',
+      () async {
+        // White is up a pawn (+100); default eval is +100 for all quiet moves.
+        const fen = '4k3/8/8/8/8/8/4P3/4K3 w - - 0 1';
+
+        // Positive bonus for White on e4 should pick e2e4 at both odd and even depths.
+        for (final maxDepth in [2, 3]) {
+          final game = Game(fen: fen);
+          final targetSq = game.size.square(Bishop.fileE, Bishop.rank4);
+          final eng = Engine(
+            game: game,
+            evaluator: (g, player) =>
+                g.evaluate(player) +
+                _whitePawnSquareBonus(g, player, targetSq, 500),
+          );
+          final res = await eng.search(maxDepth: maxDepth);
+          expect(res.hasMove, isTrue);
+          expect(game.toAlgebraic(res.move!), equals('e2e4'));
+          expect(res.eval, equals(600));
+        }
+
+        // Positive bonus for White on e3 should pick e2e3 instead.
+        for (final maxDepth in [2, 3]) {
+          final game = Game(fen: fen);
+          final targetSq = game.size.square(Bishop.fileE, Bishop.rank3);
+          final eng = Engine(
+            game: game,
+            evaluator: (g, player) =>
+                g.evaluate(player) +
+                _whitePawnSquareBonus(g, player, targetSq, 500),
+          );
+          final res = await eng.search(maxDepth: maxDepth);
+          expect(res.hasMove, isTrue);
+          expect(game.toAlgebraic(res.move!), equals('e2e3'));
+          expect(res.eval, equals(600));
+        }
+      },
+    );
+
+    test(
+      'subclassing Engine and overriding evaluate changes move selection',
+      () async {
+        const fen = '4k3/8/8/8/8/8/4P3/4K3 w - - 0 1';
+        for (final maxDepth in [2, 3]) {
+          final game = Game(fen: fen);
+          final eng = _PreferSquareEngine(
+            game: game,
+            preferredSquare: game.size.square(Bishop.fileE, Bishop.rank3),
+            bonus: 400,
+          );
+          final res = await eng.search(maxDepth: maxDepth);
+          expect(res.hasMove, isTrue);
+          expect(game.toAlgebraic(res.move!), equals('e2e3'));
+          expect(res.eval, equals(500));
+        }
+      },
+    );
+  });
+}
+
+int _whitePawnSquareBonus(
+  Game game,
+  Colour player,
+  SquareIndex targetSq,
+  int bonus,
+) {
+  final sq = game.board[targetSq];
+  final pawnType = game.variant.pieces.indexWhere((p) => p.symbol == 'P');
+  final hasWhitePawn =
+      sq.isNotEmpty && sq.colour == Bishop.white && sq.kind.value == pawnType;
+  final whiteBonus = hasWhitePawn ? bonus : 0;
+  return player == Bishop.white ? whiteBonus : -whiteBonus;
+}
+
+class _PreferSquareEngine extends Engine {
+  final SquareIndex preferredSquare;
+  final int bonus;
+
+  _PreferSquareEngine({
+    required super.game,
+    required this.preferredSquare,
+    required this.bonus,
+  });
+
+  @override
+  int evaluate(Colour player) =>
+      super.evaluate(player) +
+      _whitePawnSquareBonus(game, player, preferredSquare, bonus);
 }
