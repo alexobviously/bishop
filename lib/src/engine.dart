@@ -105,8 +105,19 @@ class TranspositionTable {
 class Engine({
   required var Game game,
   TranspositionTable? tt,
+  final int Function(Game game, Colour player)? evaluator,
 }) {
   final TranspositionTable tt = tt ?? TranspositionTable();
+
+  /// Returns the static evaluation of the current [game] position in
+  /// centipawns from [player]'s perspective (positive favours [player]),
+  /// matching [GameUtils.evaluate].
+  ///
+  /// Defaults to calling [evaluator] if provided, or [GameUtils.evaluate]
+  /// otherwise. Subclasses may override this method to provide custom
+  /// evaluation logic.
+  int evaluate(Colour player) =>
+      evaluator?.call(game, player) ?? game.evaluate(player);
 
   /// Maximum search ply supported for heuristics like killer moves.
   static const int maxPly = 64;
@@ -215,18 +226,24 @@ class Engine({
     );
   }
 
-  int? _cheapTerminalEval(Colour player) {
+  /// Evaluates cheap terminal conditions (game result, check limit,
+  /// elimination, insufficient material, repetition, 50-move rule).
+  ///
+  /// Returns a score from the perspective of the side to move (`game.turn`),
+  /// where [previousPlayer] is the player who just moved (`game.turn.opponent`),
+  /// or `null` if the position is non-terminal.
+  int? _cheapTerminalEval(Colour previousPlayer) {
     final stateResult = game.state.result;
     if (stateResult != null) {
       if (stateResult is DrawnGame) return 0;
       if (stateResult is WonGame) {
-        return stateResult.winner == player
+        return stateResult.winner == previousPlayer
             ? -Bishop.mateUpper
             : Bishop.mateUpper;
       }
     }
     if (game.checkLimitMet) {
-      return game.turn.opponent == player
+      return game.turn.opponent == previousPlayer
           ? -Bishop.mateUpper
           : Bishop.mateUpper;
     }
@@ -234,7 +251,7 @@ class Engine({
     if (elimCond.isNotNone && game.eliminated) {
       if (elimCond.isDraw) return 0;
       final winner = elimCond.isWin ? game.turn : game.turn.opponent;
-      return winner == player ? -Bishop.mateUpper : Bishop.mateUpper;
+      return winner == previousPlayer ? -Bishop.mateUpper : Bishop.mateUpper;
     }
     if (game.insufficientMaterial) return 0;
     if (game.repetition) return 0;
@@ -242,15 +259,21 @@ class Engine({
     return null;
   }
 
+  /// Searches the game tree to [depth] using negamax with alpha-beta pruning
+  /// and transposition table cutoffs.
+  ///
+  /// Scores are returned from the perspective of the side to move (`game.turn`),
+  /// where positive values favour `game.turn` and negative values favour
+  /// [previousPlayer] (the player who just moved, i.e. `game.turn.opponent`).
   int negamax(
     int depth,
     int alpha,
     int beta,
-    Colour player, [
+    Colour previousPlayer, [
     int ply = 0,
     int debug = 0,
   ]) {
-    final terminalEval = _cheapTerminalEval(player);
+    final terminalEval = _cheapTerminalEval(previousPlayer);
     if (terminalEval != null) return terminalEval;
 
     final hash = game.state.hash;
@@ -266,21 +289,23 @@ class Engine({
       if (isCutoff) return ttEntry.value;
     }
 
-    if (depth == 0) return quiescence(alpha, beta, player);
+    if (depth == 0) return quiescence(alpha, beta, previousPlayer);
 
     List<Move> moves = game.generateLegalMoves();
     if (moves.isEmpty) {
       if (game.inCheck) {
-        return game.turn.opponent == player
+        return game.turn.opponent == previousPlayer
             ? -Bishop.mateUpper
             : Bishop.mateUpper;
       }
       final stalemateCond = game.variant.gameEndConditions[game.turn].stalemate;
       if (stalemateCond.isDraw) return 0;
       if (stalemateCond.isWin) {
-        return game.turn == player ? -Bishop.mateUpper : Bishop.mateUpper;
+        return game.turn == previousPlayer
+            ? -Bishop.mateUpper
+            : Bishop.mateUpper;
       }
-      return game.turn == player ? Bishop.mateUpper : -Bishop.mateUpper;
+      return game.turn == previousPlayer ? Bishop.mateUpper : -Bishop.mateUpper;
     }
 
     // 2. Move Ordering using TT bestMove and Killer Moves
@@ -297,7 +322,7 @@ class Engine({
         depth - 1,
         -beta,
         -a,
-        player.opponent,
+        previousPlayer.opponent,
         ply + 1,
         debug - 1,
       );
@@ -337,13 +362,17 @@ class Engine({
 
   /// Quiescence search evaluates only tactical moves (captures, check evasions)
   /// beyond the horizon depth to avoid the "horizon effect".
+  ///
+  /// Like [negamax], scores are returned from the perspective of the side to
+  /// move (`game.turn`), where [previousPlayer] is the player who just moved
+  /// (`game.turn.opponent`).
   int quiescence(
     int alpha,
     int beta,
-    Colour player, [
+    Colour previousPlayer, [
     int maxQDepth = 6,
   ]) {
-    final terminalEval = _cheapTerminalEval(player);
+    final terminalEval = _cheapTerminalEval(previousPlayer);
     if (terminalEval != null) return terminalEval;
 
     final inCheck = game.inCheck;
@@ -351,7 +380,7 @@ class Engine({
 
     // Standing pat is allowed only when not in check:
     if (!inCheck) {
-      final standPat = -game.evaluate(player);
+      final standPat = evaluate(game.turn);
       if (standPat >= beta) return beta;
       if (standPat > a) a = standPat;
     }
@@ -365,7 +394,7 @@ class Engine({
 
     if (moves.isEmpty) {
       if (inCheck) {
-        return game.turn.opponent == player
+        return game.turn.opponent == previousPlayer
             ? -Bishop.mateUpper
             : Bishop.mateUpper;
       }
@@ -376,7 +405,12 @@ class Engine({
 
     for (Move m in moves) {
       if (!game.makeMove(m, false)) continue;
-      int score = -quiescence(-beta, -a, player.opponent, maxQDepth - 1);
+      int score = -quiescence(
+        -beta,
+        -a,
+        previousPlayer.opponent,
+        maxQDepth - 1,
+      );
       game.undo();
 
       if (score >= beta) return beta;
