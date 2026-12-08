@@ -474,7 +474,7 @@ void main() {
 
       expect(res.hasMove, isTrue);
       expect(mateIn2.toAlgebraic(res.move!), equals('e1e8'));
-      expect(res.eval, equals(Bishop.mateUpper));
+      expect(res.eval, equals(Bishop.mateUpper - 3));
     });
 
     test(
@@ -492,7 +492,7 @@ void main() {
         final loseEng = Engine(game: loseStaleGame);
         final loseRes = await loseEng.search(maxDepth: 2);
         expect(loseRes.hasMove, isTrue);
-        expect(loseRes.eval, equals(Bishop.mateUpper));
+        expect(loseRes.eval, equals(Bishop.mateUpper - 1));
         loseStaleGame.makeMove(loseRes.move!);
         expect(loseStaleGame.stalemate, isTrue);
 
@@ -610,6 +610,119 @@ void main() {
           expect(game.toAlgebraic(res.move!), equals('e2e3'));
           expect(res.eval, equals(500));
         }
+      },
+    );
+  });
+
+  group('Ply-adjusted mate scores & TT mate normalization', () {
+    test(
+      'Engine prefers faster forced mate (mate-in-1 over mate-in-2 capture)',
+      () async {
+        // White has mate-in-2 via captures e1xe8+ or f7xe8+ (ordered first by MVV-LVA),
+        // and a quiet mate-in-1 via f7g8#.
+        final game = Game(
+          fen: '2r1n2k/5Qpp/5N2/8/8/8/8/4R1K1 w - - 0 1',
+        );
+        final eng = Engine(game: game);
+        final res = await eng.search(maxDepth: 4);
+
+        expect(res.hasMove, isTrue);
+        expect(game.toAlgebraic(res.move!), equals('f7g8'));
+        expect(res.eval, equals(Bishop.mateUpper - 1));
+        expect(res.eval, greaterThanOrEqualTo(Bishop.mateLower));
+        expect(res.eval, lessThan(Bishop.mateUpper));
+      },
+    );
+
+    test(
+      'Engine delays a forced loss (prefers mate-in-2 loss over mate-in-1 loss)',
+      () async {
+        // White is in check and has exactly two legal moves (c5 bishop guards g1):
+        // - h3g1 allows immediate mate-in-1 (a1xg1#) -> -mateUpper + 2
+        // - b4b1 interposes, delaying mate to 2 moves (a1xb1+ h3g1 b1xg1#) -> -mateUpper + 4
+        final game = Game(
+          fen: '6k1/8/8/2b5/1R6/7N/6PP/r6K w - - 0 1',
+        );
+        final eng = Engine(game: game);
+        final res = await eng.search(maxDepth: 5);
+
+        expect(res.hasMove, isTrue);
+        expect(game.toAlgebraic(res.move!), equals('b4b1'));
+        expect(res.eval, equals(-Bishop.mateUpper + 4));
+        expect(res.eval, lessThanOrEqualTo(-Bishop.mateLower));
+        expect(res.eval, greaterThan(-Bishop.mateUpper));
+      },
+    );
+
+    test(
+      'Transposition Table normalizes mate scores consistently across plies',
+      () async {
+        // Warm TT from a mate-in-1-for-Black position at root (ply 0),
+        // then probe that same position at ply 2 in a parent search.
+        final sharedTT = TranspositionTable();
+        const childFen = '6k1/8/8/2b5/8/7N/6PP/1r5K w - - 0 2';
+        const parentFen = '6k1/8/8/2b5/1R6/7N/6PP/r6K w - - 0 1';
+
+        final childGame = Game(fen: childFen);
+        final childHash = childGame.state.hash;
+        final childEng = Engine(game: childGame, tt: sharedTT);
+        final childRes = await childEng.search(maxDepth: 3);
+        expect(childRes.eval, equals(-Bishop.mateUpper + 2));
+
+        final cachedChild = sharedTT.get(childHash);
+        expect(cachedChild, isNotNull);
+        expect(cachedChild!.value, equals(-Bishop.mateUpper + 2));
+        expect(cachedChild.value.abs(), lessThanOrEqualTo(Bishop.mateUpper));
+
+        // Searching the parent with the warmed TT hits childHash at ply 2
+        // and must adjust the score to -Bishop.mateUpper + 4 (not +2).
+        final parentWithShared = Game(fen: parentFen);
+        final parentSharedRes = await Engine(
+          game: parentWithShared,
+          tt: sharedTT,
+        ).search(maxDepth: 4);
+
+        final parentFresh = Game(fen: parentFen);
+        final parentFreshRes = await Engine(
+          game: parentFresh,
+        ).search(maxDepth: 5);
+
+        expect(
+          parentWithShared.toAlgebraic(parentSharedRes.move!),
+          equals('b4b1'),
+        );
+        expect(parentSharedRes.eval, equals(parentFreshRes.eval));
+        expect(parentSharedRes.eval, equals(-Bishop.mateUpper + 4));
+
+        // Also verify reverse direction: storing a deeper winning mate in TT
+        // at ply 1/2 keeps stored TT scores within [-mateUpper, mateUpper]
+        // and gives consistent results when probed from a shallower ply.
+        final reverseTT = TranspositionTable();
+        const mateIn2Fen = '2r3k1/5ppp/8/1Q6/8/8/8/4R1K1 w - - 0 1';
+        final mateIn2Game = Game(fen: mateIn2Fen);
+        final mateIn2Res = await Engine(
+          game: mateIn2Game,
+          tt: reverseTT,
+        ).search(maxDepth: 4);
+        expect(mateIn2Res.eval, equals(Bishop.mateUpper - 3));
+
+        // Inspect TT entry after e1e8 (stored at ply 1: node-relative -mateUpper + 2)
+        mateIn2Game.makeMoveString('e1e8');
+        final afterE1E8Hash = mateIn2Game.state.hash;
+        final afterE1E8Entry = reverseTT.get(afterE1E8Hash);
+        expect(afterE1E8Entry, isNotNull);
+        expect(afterE1E8Entry!.value, equals(-Bishop.mateUpper + 2));
+        expect(
+          afterE1E8Entry.value.abs(),
+          lessThanOrEqualTo(Bishop.mateUpper),
+        );
+
+        // Now probe afterE1E8 directly as root (ply 0 -> score -mateUpper + 2)
+        final afterE1E8Res = await Engine(
+          game: mateIn2Game,
+          tt: reverseTT,
+        ).search(maxDepth: 3);
+        expect(afterE1E8Res.eval, equals(-Bishop.mateUpper + 2));
       },
     );
   });

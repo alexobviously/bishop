@@ -232,31 +232,45 @@ class Engine({
   /// Returns a score from the perspective of the side to move (`game.turn`),
   /// where [previousPlayer] is the player who just moved (`game.turn.opponent`),
   /// or `null` if the position is non-terminal.
-  int? _cheapTerminalEval(Colour previousPlayer) {
+  int? _cheapTerminalEval(Colour previousPlayer, int ply) {
     final stateResult = game.state.result;
     if (stateResult != null) {
       if (stateResult is DrawnGame) return 0;
       if (stateResult is WonGame) {
         return stateResult.winner == previousPlayer
-            ? -Bishop.mateUpper
-            : Bishop.mateUpper;
+            ? -Bishop.mateUpper + ply
+            : Bishop.mateUpper - ply;
       }
     }
     if (game.checkLimitMet) {
       return game.turn.opponent == previousPlayer
-          ? -Bishop.mateUpper
-          : Bishop.mateUpper;
+          ? -Bishop.mateUpper + ply
+          : Bishop.mateUpper - ply;
     }
     final elimCond = game.variant.gameEndConditions[game.turn].elimination;
     if (elimCond.isNotNone && game.eliminated) {
       if (elimCond.isDraw) return 0;
       final winner = elimCond.isWin ? game.turn : game.turn.opponent;
-      return winner == previousPlayer ? -Bishop.mateUpper : Bishop.mateUpper;
+      return winner == previousPlayer
+          ? -Bishop.mateUpper + ply
+          : Bishop.mateUpper - ply;
     }
     if (game.insufficientMaterial) return 0;
     if (game.repetition) return 0;
     if (game.halfMoveRule) return 0;
     return null;
+  }
+
+  int _scoreToTT(int score, int ply) {
+    if (score >= Bishop.mateLower) return score + ply;
+    if (score <= -Bishop.mateLower) return score - ply;
+    return score;
+  }
+
+  int _scoreFromTT(int score, int ply) {
+    if (score >= Bishop.mateLower) return score - ply;
+    if (score <= -Bishop.mateLower) return score + ply;
+    return score;
   }
 
   /// Searches the game tree to [depth] using negamax with alpha-beta pruning
@@ -273,7 +287,7 @@ class Engine({
     int ply = 0,
     int debug = 0,
   ]) {
-    final terminalEval = _cheapTerminalEval(previousPlayer);
+    final terminalEval = _cheapTerminalEval(previousPlayer, ply);
     if (terminalEval != null) return terminalEval;
 
     final hash = game.state.hash;
@@ -281,31 +295,34 @@ class Engine({
 
     // 1. TT Cutoff
     if (ttEntry != null && ttEntry.depth >= depth) {
+      final ttValue = _scoreFromTT(ttEntry.value, ply);
       final isCutoff = switch (ttEntry.bound) {
         .exact => true,
-        .lowerBound => ttEntry.value >= beta,
-        .upperBound => ttEntry.value <= alpha,
+        .lowerBound => ttValue >= beta,
+        .upperBound => ttValue <= alpha,
       };
-      if (isCutoff) return ttEntry.value;
+      if (isCutoff) return ttValue;
     }
 
-    if (depth == 0) return quiescence(alpha, beta, previousPlayer);
+    if (depth == 0) return quiescence(alpha, beta, previousPlayer, 6, ply);
 
     List<Move> moves = game.generateLegalMoves();
     if (moves.isEmpty) {
       if (game.inCheck) {
         return game.turn.opponent == previousPlayer
-            ? -Bishop.mateUpper
-            : Bishop.mateUpper;
+            ? -Bishop.mateUpper + ply
+            : Bishop.mateUpper - ply;
       }
       final stalemateCond = game.variant.gameEndConditions[game.turn].stalemate;
       if (stalemateCond.isDraw) return 0;
       if (stalemateCond.isWin) {
         return game.turn == previousPlayer
-            ? -Bishop.mateUpper
-            : Bishop.mateUpper;
+            ? -Bishop.mateUpper + ply
+            : Bishop.mateUpper - ply;
       }
-      return game.turn == previousPlayer ? Bishop.mateUpper : -Bishop.mateUpper;
+      return game.turn == previousPlayer
+          ? Bishop.mateUpper - ply
+          : -Bishop.mateUpper + ply;
     }
 
     // 2. Move Ordering using TT bestMove and Killer Moves
@@ -352,7 +369,7 @@ class Engine({
     tt.set(
       hash: hash,
       depth: depth,
-      value: value,
+      value: _scoreToTT(value, ply),
       bound: bound,
       bestMove: bestMove,
     );
@@ -371,8 +388,9 @@ class Engine({
     int beta,
     Colour previousPlayer, [
     int maxQDepth = 6,
+    int ply = 0,
   ]) {
-    final terminalEval = _cheapTerminalEval(previousPlayer);
+    final terminalEval = _cheapTerminalEval(previousPlayer, ply);
     if (terminalEval != null) return terminalEval;
 
     final inCheck = game.inCheck;
@@ -395,8 +413,8 @@ class Engine({
     if (moves.isEmpty) {
       if (inCheck) {
         return game.turn.opponent == previousPlayer
-            ? -Bishop.mateUpper
-            : Bishop.mateUpper;
+            ? -Bishop.mateUpper + ply
+            : Bishop.mateUpper - ply;
       }
       return a;
     }
@@ -410,6 +428,7 @@ class Engine({
         -a,
         previousPlayer.opponent,
         maxQDepth - 1,
+        ply + 1,
       );
       game.undo();
 
