@@ -473,7 +473,7 @@ void main() {
       final res = await eng.search(maxDepth: 4);
 
       expect(res.hasMove, isTrue);
-      expect(mateIn2.toAlgebraic(res.move!), equals('e1e8'));
+      expect(mateIn2.toAlgebraic(res.move!), anyOf('e1e8', 'b5e8'));
       expect(res.eval, equals(Bishop.mateUpper - 3));
     });
 
@@ -612,6 +612,111 @@ void main() {
         }
       },
     );
+  });
+
+  group('Engine positional evaluation', () {
+    test('evaluateMaterial delegates to pure material Game.evaluate', () {
+      final g = Game(
+        fen: 'r1bqk2r/pppp1ppp/2n5/4p3/1b2P3/2NP1N2/PPP2PPP/R1BQKB1R w KQkq - 1 5',
+      );
+      final eng = Engine(game: g);
+      expect(eng.evaluateMaterial(Bishop.white), equals(g.evaluate(Bishop.white)));
+      expect(eng.evaluateMaterial(Bishop.black), equals(g.evaluate(Bishop.black)));
+      expect(
+        eng.evaluate(Bishop.white),
+        equals(
+          eng.evaluateMaterial(Bishop.white) +
+              eng.evaluatePositional(Bishop.white),
+        ),
+      );
+    });
+
+    test('symmetric start positions evaluate to 0 across variants', () {
+      for (final variant in [
+        Variant.standard(),
+        Variant.capablanca(),
+        Variant.mini(),
+        Xiangqi.xiangqi(),
+      ]) {
+        final g = Game(variant: variant);
+        final eng = Engine(game: g);
+        expect(
+          eng.evaluatePositional(Bishop.white),
+          equals(0),
+          reason: '${variant.name} (white)',
+        );
+        expect(
+          eng.evaluatePositional(Bishop.black),
+          equals(0),
+          reason: '${variant.name} (black)',
+        );
+      }
+    });
+
+    test('evaluatePositional is anti-symmetric and rewards centralization and advancement', () {
+      // Centralized knight vs corner knight
+      final centerKnight = Game(fen: '4k3/8/8/8/4N3/8/8/4K3 w - - 0 1');
+      final cornerKnight = Game(fen: '4k3/8/8/8/8/8/8/N3K3 w - - 0 1');
+      final centerEng = Engine(game: centerKnight);
+      final cornerEng = Engine(game: cornerKnight);
+
+      expect(
+        centerEng.evaluatePositional(Bishop.white),
+        greaterThan(cornerEng.evaluatePositional(Bishop.white)),
+      );
+      expect(
+        centerEng.evaluatePositional(Bishop.white),
+        equals(-centerEng.evaluatePositional(Bishop.black)),
+      );
+
+      // Advanced pawn vs starting-rank pawn
+      final advancedPawn = Game(fen: '4k3/4P3/8/8/8/8/8/4K3 w - - 0 1');
+      final homePawn = Game(fen: '4k3/8/8/8/8/8/4P3/4K3 w - - 0 1');
+      expect(
+        Engine(game: advancedPawn).evaluatePositional(Bishop.white),
+        greaterThan(Engine(game: homePawn).evaluatePositional(Bishop.white)),
+      );
+
+      // Royal-only board evaluates to 0 regardless of king placement
+      final kingsOnly = Game(fen: '8/8/8/4K3/8/8/8/k7 w - - 0 1');
+      expect(Engine(game: kingsOnly).evaluatePositional(Bishop.white), equals(0));
+    });
+
+    test('Antichess inverts positional bonus due to negative piece values', () {
+      final centerKnight = Game(
+        variant: CommonVariants.antichess(),
+        fen: '8/8/8/8/4N3/8/8/8 w - - 0 1',
+      );
+      final cornerKnight = Game(
+        variant: CommonVariants.antichess(),
+        fen: '8/8/8/8/8/8/8/N7 w - - 0 1',
+      );
+      expect(
+        Engine(game: centerKnight).evaluatePositional(Bishop.white),
+        lessThan(Engine(game: cornerKnight).evaluatePositional(Bishop.white)),
+      );
+    });
+
+    test('opening search prefers central development over rim pawn push', () async {
+      final g = Game();
+      final eng = Engine(game: g);
+      final res = await eng.search(maxDepth: 2);
+      expect(res.hasMove, isTrue);
+      final move = g.toAlgebraic(res.move!);
+      expect(move, isNot(equals('a2a3')));
+      expect(move, isNot(equals('h2h3')));
+      expect(move, anyOf('e2e4', 'd2d4', 'c2c4', 'f2f4', 'g1f3', 'b1c3'));
+    });
+
+    test('recomputes positional tables when engine.game switches variants', () {
+      final eng = Engine(game: Game());
+      expect(eng.evaluatePositional(Bishop.white), equals(0));
+
+      eng.game = Game(variant: Variant.capablanca());
+      expect(eng.evaluatePositional(Bishop.white), equals(0));
+      expect(eng.game.makeMoveString('e2e4'), isTrue);
+      expect(eng.evaluatePositional(Bishop.white), greaterThan(0));
+    });
   });
 
   group('Ply-adjusted mate scores & TT mate normalization', () {
@@ -754,6 +859,6 @@ class _PreferSquareEngine extends Engine {
 
   @override
   int evaluate(Colour player) =>
-      super.evaluate(player) +
+      evaluateMaterial(player) +
       _whitePawnSquareBonus(game, player, preferredSquare, bonus);
 }
