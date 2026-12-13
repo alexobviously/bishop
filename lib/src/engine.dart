@@ -564,7 +564,8 @@ class Engine({
 
   /// Assigns a heuristic score to [move] for move ordering.
   /// The transposition table move [hashMove] is prioritized above all others,
-  /// followed by MVV-LVA captures, killer moves, promotions, and castling.
+  /// followed by MVV-LVA captures, killer moves, promotions, castling, and
+  /// positional table deltas for quiet moves.
   int scoreMove(Move move, [Move? hashMove, int ply = 0]) {
     if (hashMove != null && move == hashMove) {
       return 100000;
@@ -591,12 +592,12 @@ class Engine({
 
       // MVV-LVA: Most Valuable Victim - Least Valuable Attacker
       score += 10000 + (victimValue * 10) - (attackerValue ~/ 10);
-    } else if (ply < maxPly) {
-      if (move == _killers[ply][0]) {
-        score += 9000;
-      } else if (move == _killers[ply][1]) {
-        score += 8000;
-      }
+    } else if (ply < maxPly && move == _killers[ply][0]) {
+      score += 9000;
+    } else if (ply < maxPly && move == _killers[ply][1]) {
+      score += 8000;
+    } else {
+      score += _positionalMoveDelta(move);
     }
 
     if (move.promotion) {
@@ -613,6 +614,35 @@ class Engine({
     }
 
     return score;
+  }
+
+  int _positionalMoveDelta(Move move) {
+    _ensurePositionalTables();
+    final size = game.size;
+    final to = move.to;
+    if (!size.onBoard(to)) return 0;
+
+    final tables = game.turn == .white ? _whitePst! : _blackPst!;
+    if (move is DropMove) {
+      final kind = move.piece.value;
+      if (kind < tables.length) {
+        return tables[kind][size.denseIndex(to)];
+      }
+      return 0;
+    }
+
+    final from = move.from;
+    if (!size.onBoard(from)) return 0;
+    final sq = game.board[from];
+    if (sq.isEmpty) return 0;
+    final kind = sq.kind.value;
+    if (kind >= tables.length) return 0;
+    final pieceTables = sq.colour == .white
+        ? _whitePst!
+        : (sq.colour == .black ? _blackPst! : null);
+    if (pieceTables == null) return 0;
+    final table = pieceTables[kind];
+    return table[size.denseIndex(to)] - table[size.denseIndex(from)];
   }
 
   /// Orders [moves] using [scoreMove] to improve alpha-beta pruning efficiency.

@@ -29,8 +29,8 @@ void main() {
         (m) => game.toAlgebraic(m) == 'g1f3',
       );
 
-      // Initially at ply 0 (no killers active)
-      expect(engine.scoreMove(e2e4, null, 0), equals(0));
+      // Initially at ply 0 (no killers active; quiet moves use PST delta)
+      expect(engine.scoreMove(e2e4, null, 0), lessThan(8000));
 
       // Store d2d4 first, then e2e4 to test slot shifting:
       // e2e4 becomes Killer 1 (slot 0), d2d4 becomes Killer 2 (slot 1)
@@ -39,7 +39,7 @@ void main() {
 
       expect(engine.scoreMove(e2e4, null, 1), equals(9000));
       expect(engine.scoreMove(d2d4, null, 1), equals(8000));
-      expect(engine.scoreMove(g1f3, null, 1), equals(0));
+      expect(engine.scoreMove(g1f3, null, 1), lessThan(8000));
 
       final ordered = engine.orderMoves(moves, null, 1);
       expect(ordered.first, equals(e2e4));
@@ -116,7 +116,7 @@ void main() {
         expect(hashScore, equals(100000));
         expect(captureScore, greaterThan(10000));
         expect(killerScore, equals(9000));
-        expect(baseQuietScore, equals(0));
+        expect(baseQuietScore, lessThan(8000));
 
         expect(hashScore, greaterThan(captureScore));
         expect(captureScore, greaterThan(killerScore));
@@ -716,6 +716,19 @@ void main() {
       expect(eng.evaluatePositional(Bishop.white), equals(0));
       expect(eng.game.makeMoveString('e2e4'), isTrue);
       expect(eng.evaluatePositional(Bishop.white), greaterThan(0));
+    });
+
+    test('scoreMove orders central quiet moves ahead of rim quiet moves', () {
+      final g = Game();
+      final eng = Engine(game: g);
+      final moves = g.generateLegalMoves();
+      final e2e4 = moves.firstWhere((m) => g.toAlgebraic(m) == 'e2e4');
+      final a2a3 = moves.firstWhere((m) => g.toAlgebraic(m) == 'a2a3');
+      final g1f3 = moves.firstWhere((m) => g.toAlgebraic(m) == 'g1f3');
+      final g1h3 = moves.firstWhere((m) => g.toAlgebraic(m) == 'g1h3');
+
+      expect(eng.scoreMove(e2e4), greaterThan(eng.scoreMove(a2a3)));
+      expect(eng.scoreMove(g1f3), greaterThan(eng.scoreMove(g1h3)));
     });
   });
 
