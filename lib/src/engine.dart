@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:bishop/bishop.dart';
 
@@ -109,15 +110,137 @@ class Engine({
 }) {
   final TranspositionTable tt = tt ?? TranspositionTable();
 
+  BuiltVariant? _positionalVariant;
+  List<Int32List>? _whitePst;
+  List<Int32List>? _blackPst;
+
   /// Returns the static evaluation of the current [game] position in
-  /// centipawns from [player]'s perspective (positive favours [player]),
-  /// matching [GameUtils.evaluate].
+  /// centipawns from [player]'s perspective (positive favours [player]).
   ///
-  /// Defaults to calling [evaluator] if provided, or [GameUtils.evaluate]
-  /// otherwise. Subclasses may override this method to provide custom
+  /// Defaults to calling [evaluator] if provided, or combining
+  /// [evaluateMaterial] and [evaluatePositional] otherwise. Subclasses may
+  /// override this method (or its component methods) to provide custom
   /// evaluation logic.
   int evaluate(Colour player) =>
-      evaluator?.call(game, player) ?? game.evaluate(player);
+      evaluator?.call(game, player) ??
+      (evaluateMaterial(player) + evaluatePositional(player));
+
+  /// Returns the pure material evaluation of the current [game] position
+  /// (including hands and gates) from [player]'s perspective, delegating to
+  /// [GameUtils.evaluate].
+  int evaluateMaterial(Colour player) => game.evaluate(player);
+
+  /// Returns a lightweight, variant-agnostic positional evaluation of the
+  /// current [game] position from [player]'s perspective.
+  ///
+  /// Rewards board centralization for non-royal pieces and forward advancement
+  /// for promotable pieces, scaled by each piece's value sign (so zero-value
+  /// pieces are ignored and negative-value variants like Antichess invert the
+  /// heuristic). Tables are precomputed per [BuiltVariant] for fast lookup.
+  int evaluatePositional(Colour player) {
+    _ensurePositionalTables();
+    final whiteTables = _whitePst!;
+    final blackTables = _blackPst!;
+    final board = game.board;
+    final size = game.size;
+    final h = size.h;
+    final v = size.v;
+    final north = size.north;
+    final numPieces = whiteTables.length;
+
+    int score = 0;
+    int dense = 0;
+    for (int row = 0; row < v; row++) {
+      final rowOffset = row * north;
+      for (int file = 0; file < h; file++) {
+        final sq = board[SquareIndex(rowOffset + file)];
+        if (sq.isNotEmpty) {
+          final kind = sq.kind.value;
+          if (kind < numPieces) {
+            final colour = sq.colour;
+            if (colour == .white) {
+              score += whiteTables[kind][dense];
+            } else if (colour == .black) {
+              score -= blackTables[kind][dense];
+            }
+          }
+        }
+        dense++;
+      }
+    }
+
+    return player == .white ? score : -score;
+  }
+
+  void _ensurePositionalTables() {
+    final variant = game.variant;
+    if (identical(_positionalVariant, variant)) return;
+    _positionalVariant = variant;
+
+    final size = variant.boardSize;
+    final h = size.h;
+    final v = size.v;
+    final numSquares = size.numSquares;
+    final pieceDefs = variant.pieces;
+
+    final cf = (h - 1) / 2.0;
+    final cr = (v - 1) / 2.0;
+    final maxF = cf > 0 ? cf : 1.0;
+    final maxR = cr > 0 ? cr : 1.0;
+    final rankSpan = v > 1 ? (v - 1).toDouble() : 1.0;
+
+    final whiteTables = List<Int32List>.generate(
+      pieceDefs.length,
+      (_) => Int32List(numSquares),
+    );
+    final blackTables = List<Int32List>.generate(
+      pieceDefs.length,
+      (_) => Int32List(numSquares),
+    );
+
+    for (int kind = 1; kind < pieceDefs.length; kind++) {
+      final pieceDef = pieceDefs[kind];
+      final type = pieceDef.type;
+      final sign = pieceDef.value.sign;
+      if (sign == 0 || type.royal) continue;
+
+      final isPromotable = type.promoOptions.canPromote;
+      final whiteTable = whiteTables[kind];
+      final blackTable = blackTables[kind];
+
+      for (int row = 0; row < v; row++) {
+        final whiteRank = v - 1 - row;
+        final blackRank = row;
+        final rc = 1.0 - (whiteRank - cr).abs() / maxR;
+        final whiteProgress = whiteRank / rankSpan;
+        final blackProgress = blackRank / rankSpan;
+
+        for (int file = 0; file < h; file++) {
+          final fc = 1.0 - (file - cf).abs() / maxF;
+          final centrality = 0.75 * (fc * rc) + 0.125 * (fc + rc);
+          final dense = row * h + file;
+
+          final int whiteBonus;
+          final int blackBonus;
+          if (isPromotable) {
+            final centralScore = centrality * 18.0;
+            whiteBonus = (whiteProgress * 18.0 + centralScore).round();
+            blackBonus = (blackProgress * 18.0 + centralScore).round();
+          } else {
+            final score = (centrality * 24.0).round();
+            whiteBonus = score;
+            blackBonus = score;
+          }
+
+          whiteTable[dense] = whiteBonus * sign;
+          blackTable[dense] = blackBonus * sign;
+        }
+      }
+    }
+
+    _whitePst = whiteTables;
+    _blackPst = blackTables;
+  }
 
   /// Maximum search ply supported for heuristics like killer moves.
   static const int maxPly = 64;
@@ -441,7 +564,8 @@ class Engine({
 
   /// Assigns a heuristic score to [move] for move ordering.
   /// The transposition table move [hashMove] is prioritized above all others,
-  /// followed by MVV-LVA captures, killer moves, promotions, and castling.
+  /// followed by MVV-LVA captures, killer moves, promotions, castling, and
+  /// positional table deltas for quiet moves.
   int scoreMove(Move move, [Move? hashMove, int ply = 0]) {
     if (hashMove != null && move == hashMove) {
       return 100000;
@@ -468,12 +592,12 @@ class Engine({
 
       // MVV-LVA: Most Valuable Victim - Least Valuable Attacker
       score += 10000 + (victimValue * 10) - (attackerValue ~/ 10);
-    } else if (ply < maxPly) {
-      if (move == _killers[ply][0]) {
-        score += 9000;
-      } else if (move == _killers[ply][1]) {
-        score += 8000;
-      }
+    } else if (ply < maxPly && move == _killers[ply][0]) {
+      score += 9000;
+    } else if (ply < maxPly && move == _killers[ply][1]) {
+      score += 8000;
+    } else {
+      score += _positionalMoveDelta(move);
     }
 
     if (move.promotion) {
@@ -490,6 +614,35 @@ class Engine({
     }
 
     return score;
+  }
+
+  int _positionalMoveDelta(Move move) {
+    _ensurePositionalTables();
+    final size = game.size;
+    final to = move.to;
+    if (!size.onBoard(to)) return 0;
+
+    final tables = game.turn == .white ? _whitePst! : _blackPst!;
+    if (move is DropMove) {
+      final kind = move.piece.value;
+      if (kind < tables.length) {
+        return tables[kind][size.denseIndex(to)];
+      }
+      return 0;
+    }
+
+    final from = move.from;
+    if (!size.onBoard(from)) return 0;
+    final sq = game.board[from];
+    if (sq.isEmpty) return 0;
+    final kind = sq.kind.value;
+    if (kind >= tables.length) return 0;
+    final pieceTables = sq.colour == .white
+        ? _whitePst!
+        : (sq.colour == .black ? _blackPst! : null);
+    if (pieceTables == null) return 0;
+    final table = pieceTables[kind];
+    return table[size.denseIndex(to)] - table[size.denseIndex(from)];
   }
 
   /// Orders [moves] using [scoreMove] to improve alpha-beta pruning efficiency.
