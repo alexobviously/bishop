@@ -194,6 +194,7 @@ enum Variants {
   miniRandom(SmallVariants.miniRandom),
   micro(SmallVariants.micro),
   nano(SmallVariants.nano),
+  dragonfly(SmallVariants.dragonfly),
   seirawan(CommonVariants.seirawan),
   threeCheck(CommonVariants.threeCheck),
   koth(CommonVariants.kingOfTheHill),

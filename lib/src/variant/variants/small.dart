@@ -44,4 +44,38 @@ class SmallVariants {
       castlingOptions: .nano,
     );
   }
+
+  /// Dragonfly Chess (7x7, no queens): captured non-pawn pieces enter the
+  /// capturing player's hand, and pawns must promote to a piece currently in
+  /// the opponent's hand (consuming it).
+  static Variant dragonfly() => Variant(
+    name: 'Dragonfly',
+    boardSize: const BoardSize(7, 7),
+    startPosition: 'rbbknnr/ppppppp/7/7/7/PPPPPPP/RBBKNNR[] w KQkq - 0 1',
+    castlingOptions: const CastlingOptions(
+      enabled: true,
+      kTarget: Bishop.fileF,
+      qTarget: Bishop.fileB,
+      fixedRooks: true,
+      kRook: Bishop.fileG,
+      qRook: Bishop.fileA,
+      rookPiece: 'R',
+    ),
+    handOptions: const HandOptions(
+      enableHands: true,
+      addCapturesToHand: true,
+      excludedPieces: ['P'],
+    ),
+    promotionOptions: PromotionOptions.fromHand(useOpponentHand: true),
+    enPassant: false,
+    halfMoveDraw: 100,
+    repetitionDraw: 3,
+    pieceTypes: {
+      'K': .king(),
+      'R': .rook(),
+      'B': .bishop(),
+      'N': .knight(),
+      'P': .simplePawn(),
+    },
+  );
 }

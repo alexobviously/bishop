@@ -78,3 +78,30 @@ class RegionPromotionAdapter extends BishopTypeAdapter<RegionPromotion> {
   @override
   String get id => 'bishop.promo.region';
 }
+
+class HandPromotionAdapter extends BishopTypeAdapter<HandPromotion> {
+  @override
+  String get id => 'bishop.promo.hand';
+
+  @override
+  HandPromotion build(Map<String, dynamic>? params) => HandPromotion(
+    pieceLimits: (params?['pieceLimits'] as Map<String, dynamic>?)?.map(
+      (k, e) => MapEntry(k, e as int),
+    ),
+    ranks: params?['ranks']?.cast<int>(),
+    optional: params?['optional'] ?? false,
+    useOpponentHand: params?['useOpponentHand'] ?? false,
+    consumeFromHand: params?['consumeFromHand'] ?? true,
+    setInternalType: params?['setInternalType'] ?? false,
+  );
+
+  @override
+  Map<String, dynamic>? export(HandPromotion e) => {
+    if (e.pieceLimits != null) 'pieceLimits': e.pieceLimits,
+    if (e.ranks != null) 'ranks': e.ranks,
+    if (e.optional) 'optional': e.optional,
+    if (e.useOpponentHand) 'useOpponentHand': e.useOpponentHand,
+    if (!e.consumeFromHand) 'consumeFromHand': e.consumeFromHand,
+    if (e.setInternalType) 'setInternalType': e.setInternalType,
+  };
+}

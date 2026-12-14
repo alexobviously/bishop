@@ -1,3 +1,12 @@
+### 2.1.0
+- Engine improvements:
+  - Added overridable `Engine.evaluate()` and optional `evaluator` callback, plus documented negamax sign conventions (#123).
+  - Added ply-adjusted terminal/mate scores and transposition table mate score normalization so the engine prefers faster mates and delays forced losses (#124).
+  - Added a lightweight, variant-agnostic positional evaluation heuristic (`Engine.evaluatePositional()`, with pure material separated into `Engine.evaluateMaterial()`) and PST-delta quiet-move ordering (#125).
+- Hand exclusions: added `HandOptions.excludedPieces` so specific piece types can be excluded from entering hands on capture (#58).
+- Promote from hand: added `HandPromotion` / `PromotionOptions.fromHand()` (supporting promoting from either the moving player's own hand or the opponent's hand, consuming promoted pieces from hand, and configurable `PromotionOptions.setInternalType`), along with `HandPromotionAdapter` for JSON serialisation (#64).
+- Variant: Dragonfly (`SmallVariants.dragonfly()`).
+
 ### 2.0.1
 - BREAKING: Replaced raw int board square indices and `List<SquareContent>` boards with zero-cost `SquareIndex` and `Board` extension types for compile-time safety (especially when interoperating with UI layouts).
 - Added `BoardSize.denseIndex()` and `BoardSize.fromDenseIndex()` for converting between Bishop's 0x88 `SquareIndex` representation and dense `0..numSquares - 1` grid indices.

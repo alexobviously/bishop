@@ -1,20 +1,29 @@
 part of '../variant.dart';
 
 /// Defines behaviour of hands in a variant.
-class HandOptions {
+class const HandOptions({
   /// Whether hands are enabled.
-  final bool enableHands;
+  final bool enableHands = false,
 
   /// If true, all captured opponent pieces will be added to the player's hand.
-  final bool addCapturesToHand;
+  final bool addCapturesToHand = false,
 
-  final DropBuilder dropBuilder;
+  /// Piece symbols (e.g. `['P']`) that will not be added to hand when captured.
+  final List<String> excludedPieces = const [],
 
-  const HandOptions({
-    this.enableHands = false,
-    this.addCapturesToHand = false,
-    this.dropBuilder = DropBuilder.standard,
-  });
+  final DropBuilder dropBuilder = DropBuilder.standard,
+}) {
+  HandOptions copyWith({
+    bool? enableHands,
+    bool? addCapturesToHand,
+    List<String>? excludedPieces,
+    DropBuilder? dropBuilder,
+  }) => HandOptions(
+    enableHands: enableHands ?? this.enableHands,
+    addCapturesToHand: addCapturesToHand ?? this.addCapturesToHand,
+    excludedPieces: excludedPieces ?? this.excludedPieces,
+    dropBuilder: dropBuilder ?? this.dropBuilder,
+  );
 
   factory fromJson(
     Map<String, dynamic> json, {
@@ -22,6 +31,8 @@ class HandOptions {
   }) => HandOptions(
     enableHands: json['enableHands'],
     addCapturesToHand: json['addCapturesToHand'],
+    excludedPieces:
+        (json['excludedPieces'] as List<dynamic>?)?.cast<String>() ?? const [],
     dropBuilder:
         (json.containsKey('dropBuilder')
             ? BishopSerialisation.build<DropBuilder>(
@@ -39,6 +50,8 @@ class HandOptions {
     return {
       'enableHands': enableHands,
       'addCapturesToHand': addCapturesToHand,
+      if (verbose || excludedPieces.isNotEmpty)
+        'excludedPieces': excludedPieces,
       if (verbose || dropBuilder is! StandardDropBuilder)
         'dropBuilder': BishopSerialisation.export<DropBuilder>(
           dropBuilder,

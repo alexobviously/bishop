@@ -11,6 +11,7 @@ class const BuiltVariant({
   final Map<PieceKind, List<PieceKind>>? promoMap,
   final PromotionBuilder? promotionBuilder,
   final DropBuilderFunction? dropBuilder,
+  final Set<PieceKind> excludedHandPieces = const {},
   final MoveChecker? passChecker,
   final PieceMoveChecker? firstMoveChecker,
   required final PieceKind epPiece,
@@ -39,6 +40,7 @@ class const BuiltVariant({
     Map<PieceKind, List<PieceKind>>? promoMap,
     PromotionBuilder? promotionBuilder,
     DropBuilderFunction? dropBuilder,
+    Set<PieceKind>? excludedHandPieces,
     MoveChecker? passChecker,
     PieceMoveChecker? firstMoveChecker,
     PieceKind? royalPiece,
@@ -66,6 +68,7 @@ class const BuiltVariant({
     promoMap: promoMap ?? this.promoMap,
     promotionBuilder: promotionBuilder ?? this.promotionBuilder,
     dropBuilder: dropBuilder ?? this.dropBuilder,
+    excludedHandPieces: excludedHandPieces ?? this.excludedHandPieces,
     passChecker: passChecker ?? this.passChecker,
     firstMoveChecker: firstMoveChecker ?? this.firstMoveChecker,
     royalPiece: royalPiece ?? this.royalPiece,
@@ -179,6 +182,10 @@ class const BuiltVariant({
       winRegions: winRegions,
       actions: actions,
       actionsByEvent: actionsByEvent,
+      excludedHandPieces: {
+        for (final s in data.handOptions.excludedPieces)
+          if (pieceIndexLookup.containsKey(s)) pieceIndexLookup[s]!,
+      },
     );
 
     bv = bv.copyWith(
@@ -332,6 +339,19 @@ class const BuiltVariant({
   bool get handsEnabled => data.handOptions.enableHands;
 
   bool get addCapturesToHand => data.handOptions.addCapturesToHand;
+
+  /// Whether promotions consume the promoted piece from a hand.
+  bool get promoteFromHand =>
+      data.promotionOptions is HandPromotion &&
+      (data.promotionOptions as HandPromotion).consumeFromHand;
+
+  /// Whether [HandPromotion] draws promoted pieces from the opponent's hand.
+  bool get promoteFromOpponentHand =>
+      data.promotionOptions is HandPromotion &&
+      (data.promotionOptions as HandPromotion).useOpponentHand;
+
+  /// Whether promotions record the original piece type in `internalType`.
+  bool get setPromotionInternalType => data.promotionOptions.setInternalType;
 
   /// What type of gating, if any, is used in this variant?
   GatingMode get gatingMode => data.gatingMode;

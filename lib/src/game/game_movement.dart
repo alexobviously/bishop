@@ -201,8 +201,10 @@ extension GameMovement on Game {
       final piece = move.capturedPiece!.hasInternalType
           ? move.capturedPiece!.internalType
           : move.capturedPiece!.kind;
-      hands![colour].add(piece);
-      pieces[Piece.from(piece, colour).value]++;
+      if (!variant.excludedHandPieces.contains(piece)) {
+        hands![colour].add(piece);
+        pieces[Piece.from(piece, colour).value]++;
+      }
     }
 
     // Remove captured piece from hash and pieces list
@@ -222,11 +224,20 @@ extension GameMovement on Game {
       // note that it's possible to have a drop move without hands (e.g. duck chess)
       if (move.from == Bishop.hand) hands?[colour].remove(move.dropPiece!);
     } else if (move.promotion) {
+      // Consume promoted piece from hand if configured (e.g. Dragonfly)
+      if (variant.promoteFromHand && hands != null) {
+        final handOwner = variant.promoteFromOpponentHand
+            ? colour.opponent
+            : colour;
+        if (hands[handOwner].remove(move.promoPiece!)) {
+          pieces[Piece.from(move.promoPiece!, handOwner).value]--;
+        }
+      }
       // Place the promoted piece
       board[move.to] = .make(
         move.promoPiece!,
         state.turn,
-        internalType: fromSq.kind,
+        internalType: variant.setPromotionInternalType ? fromSq.kind : .none,
       );
       hash ^= zobrist.table[move.to.value][board[move.to].piece.value];
       pieces[board[move.to].piece.value]++;

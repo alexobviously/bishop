@@ -95,6 +95,47 @@ class Promotion {
     return moves;
   };
 
+  /// Generates promotion moves only for piece types currently held in hand.
+  ///
+  /// Uses the moving player's own hand by default, or the opponent's hand when
+  /// [useOpponentHand] is `true` (e.g. Dragonfly Chess). Returns an empty list
+  /// when on a promotion rank with no eligible pieces in hand and [optional] is
+  /// `false`, preventing the piece from moving to the promotion rank.
+  static PromotionBuilder hand({
+    required List<int> ranks,
+    bool optional = false,
+    bool useOpponentHand = false,
+  }) => (PromotionParams params) {
+    if (!params.pieceType.promoOptions.canPromote) return null;
+
+    final piece = params.state.board[params.move.from];
+    if (piece.isEmpty) return null;
+    final colour = piece.colour;
+
+    final toRank = params.variant.boardSize.rank(params.move.to);
+    final promo = colour == .white
+        ? toRank >= ranks[Bishop.white]
+        : toRank <= ranks[Bishop.black];
+    if (!promo) return null;
+
+    final handOwner = useOpponentHand ? colour.opponent : colour;
+    final handPieces = params.state.handPieceTypes(handOwner);
+
+    final moves = <StandardMove>[];
+    for (final p in params.promoPieces) {
+      if (handPieces.contains(p)) {
+        moves.add(
+          params.move.copyWith(
+            promoSource: piece.kind,
+            promoPiece: p,
+          ),
+        );
+      }
+    }
+    if (optional) moves.add(params.move);
+    return moves;
+  };
+
   static PromotionBuilder optional({
     required List<int> ranks,
     List<int>? forcedRanks,

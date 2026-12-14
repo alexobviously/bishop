@@ -28,6 +28,7 @@ class BishopSerialisation {
     RegionPromotionAdapter(),
     StandardPromotionAdapter(),
     OptionalPromotionAdapter(),
+    HandPromotionAdapter(),
   ];
 
   static List<BishopTypeAdapter> get baseDropAdapters => [
