@@ -7,6 +7,7 @@
 - Promote from hand: added `HandPromotion` / `PromotionOptions.fromHand()` (supporting promoting from either the moving player's own hand or the opponent's hand, consuming promoted pieces from hand, and configurable `PromotionOptions.setInternalType`), along with `HandPromotionAdapter` for JSON serialisation (#64).
 - Variant: Dragonfly (`SmallVariants.dragonfly()`).
 - `NotRegion` and `~region` helper, inverts a given region.
+- `GameNavigator`: added `dispose()` (and `isDisposed`) to close the broadcast stream controller, plus `makeMove()` and `makeMoveString()` to play moves from the current node and create/follow branches.
 
 ### 2.0.1
 - BREAKING: Replaced raw int board square indices and `List<SquareContent>` boards with zero-cost `SquareIndex` and `Board` extension types for compile-time safety (especially when interoperating with UI layouts).
